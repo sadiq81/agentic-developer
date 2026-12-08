@@ -1,0 +1,12 @@
+xcassets:
+  - inputs: Resources/Colors.xcassets
+    outputs:
+      - templateName: swift5
+        output: Components/Colors.swift
+        params:
+          enumName: Colors
+          imageAliasName: AssetColorTypeAlias
+          publicAccess: true
+
+
+

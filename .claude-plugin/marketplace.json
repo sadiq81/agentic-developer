@@ -1,0 +1,14 @@
+{
+  "name": "agent-kit",
+  "description": "The agent-kit plugin, served from its own repository.",
+  "owner": {
+    "name": "Tommy Sadiq Hinrichsen"
+  },
+  "plugins": [
+    {
+      "name": "agent-kit",
+      "source": "./",
+      "description": "Specialist agents and skills for multi-agent software development."
+    }
+  ]
+}
