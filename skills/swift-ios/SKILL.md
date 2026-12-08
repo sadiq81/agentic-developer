@@ -6,7 +6,7 @@ description: Conventions for native SwiftUI iOS apps - MVVM-CS architecture, pro
 # Swift / iOS
 
 ## Versions and tools
-- Swift <version>, iOS <minimum>, Xcode <version>
+- Swift 6 (language mode 6), iOS 17 minimum (the foundation kit's floor), the current Xcode release
 - Packages: the shared foundation kit (FactoryKit, Configuration, Storage, Networking, OAuth, Theme, and Coordinator for Mixed apps), NavigatorUI (navigation), swift-snapshot-testing (tests). Pin external packages to exact versions.
 - App target: `SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated`. Services are non-isolated, ViewModels `@MainActor`.
 
@@ -23,14 +23,14 @@ Background: the MVVM-CS guides, [Part 1 (UIKit)](https://medium.com/@tommysadiqh
 ## Conventions
 - Use the platform defaults: system navigation bar, String Catalogs, generated Info.plist, build settings in `Config/*.xcconfig`.
 - Synchronized folder groups: add files on disk, and never edit `project.pbxproj` to add them.
-- <placeholder: code style rules>
+- Code style: always `self.`; `// MARK: -` sections; `switch` cases indented inside the `switch`; imports in two groups (Apple, then third-party); property wrappers on their own line; one type or screen per file; comments only where the reason isn't obvious.
 
 ## Build, run, test
 - Build: `xcodebuild -scheme <App> -destination "id=$SIM" -derivedDataPath ./.build build`
 - Test: `xcodebuild test -scheme <App> -destination "id=$SIM" -derivedDataPath ./.build`
 
 ## Per-worktree simulator
-`SIM=$(xcrun simctl clone "<base device>" "wt-$NAME")`, and delete it after merging with `xcrun simctl delete "wt-$NAME"`.
+`SIM=$(xcrun simctl clone "iPhone 17" "wt-$NAME")`, and delete it after merging with `xcrun simctl delete "wt-$NAME"`.
 
 ## Simulators in CI
 - Hosted images have different simulators per Xcode version and per image update. Don't pin a device name: pick the newest available iPhone whose runtime is no newer than the SDK, and pass it by id (`-destination "platform=iOS Simulator,id=$SIM"`).
@@ -44,4 +44,5 @@ Background: the MVVM-CS guides, [Part 1 (UIKit)](https://medium.com/@tommysadiqh
 ## Gotchas
 - `@MainActor` default arguments don't compile. Create the value inside the init instead.
 - `xcodebuild` doesn't fill String Catalogs (only the Xcode IDE does). Add every key, with all translations, to `Localizable.xcstrings` by hand.
-- <placeholder>
+- Never write "Apple" in an App Intent's title, description or phrase: the upload is rejected (ITMS-90626) after a green build.
+- Frameworks newer than the deployment target are weak-linked and guarded with `if #available`, or the app crashes at launch on older iOS.

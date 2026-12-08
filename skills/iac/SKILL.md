@@ -5,10 +5,10 @@ description: Infrastructure as code conventions - structure, state, plan/apply, 
 
 # Infrastructure as code
 
-Tool: <placeholder: Terraform / OpenTofu / Bicep / Pulumi>. Cloud: <placeholder>.
+Tool: Terraform, unless the project's `CLAUDE.md` (Project section) names another. Cloud: as named there.
 
 - All infrastructure is in code. Console changes are drift and get reverted.
-- Structure: <placeholder: modules/, envs/dev, envs/prod>.
+- Structure: `infra/modules/`, `infra/envs/<env>/`, with remote state per environment.
 - Remote state, with locking and encryption.
 - Always plan before apply, and put the plan output in the PR.
 - Apply: dev automatically after merge; production only with the developer's approval.

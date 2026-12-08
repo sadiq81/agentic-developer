@@ -5,8 +5,8 @@ description: Localisation conventions - source language, translation files, form
 
 # Localisation
 
-- Source language: <placeholder: English>. Translations: <placeholder: Danish>.
-- Strings go in <placeholder: String Catalogs / i18n JSON / gettext>, never concatenated in code.
+- Source language: English. Translations: Danish.
+- Strings go in String Catalogs (`Localizable.xcstrings`) on Apple platforms, JSON message files on the web, never concatenated in code.
 - Add every new string's translations in the same commit.
 - Dates, numbers and currency go through one formatting helper that uses the app's locale.
 - Use the platform's plural rules, never `count == 1 ? … : …`.

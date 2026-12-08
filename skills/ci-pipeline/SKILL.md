@@ -5,18 +5,18 @@ description: Conventions for CI/CD pipelines - stages, gates, caching, secrets, 
 
 # CI pipeline
 
-Platform: <placeholder: GitHub Actions / Xcode Cloud / GitLab CI>.
+Platform: as named in the project's `CLAUDE.md` (Project section).
 
 ## Stages, on every PR
 1. Build
 2. Lint and format check
 3. Unit and integration tests
-4. Security: secret scan, dependency audit, SAST <placeholder: tools>
-5. <placeholder: e2e on main only>
+4. Security: secret scan, dependency audit, SAST (`gitleaks`, `osv-scanner`, `semgrep`)
+5. End-to-end tests on release branches (`*/develop`) and `main` only
 
 ## Gates
 - PRs can't merge while a stage is red.
-- <placeholder: required reviews>
+- Required reviews: one human approval on story and release PRs (see `branching`). Task PRs need a green build and the reviewer agent.
 
 ## Before the first push of a new app or pipeline
 - Check that the pipeline is enabled and has the permissions it needs (secrets, variable groups, access to private packages). A disabled pipeline shows up only as a broken build check on the PR.
@@ -29,4 +29,4 @@ Platform: <placeholder: GitHub Actions / Xcode Cloud / GitLab CI>.
 - Secrets come from the CI secret store. Never echo them.
 - Cache dependencies, but never cache build outputs between branches.
 - Builds by branch (see `branching`): every PR runs build and tests; `<version>/develop` builds for internal testers (e.g. TestFlight internal); `main` builds the release candidate; store releases come from tagged commits on `main` only.
-- Agents read CI results with `<placeholder: gh run view / API script>`.
+- Agents read CI results with the CI command in the project's `CLAUDE.md` (Project section) (e.g. `gh run view --log-failed`, `az pipelines runs show`).

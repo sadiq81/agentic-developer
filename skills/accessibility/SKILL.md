@@ -13,4 +13,4 @@ description: Accessibility checklist for UI (WCAG 2.2 AA, VoiceOver/TalkBack, Dy
 - Colour is never the only signal.
 - Motion respects "reduce motion".
 - Forms: errors are announced, and labels are tied to their fields.
-- Test with: <placeholder: VoiceOver, Accessibility Inspector, axe, ...>
+- Test with: VoiceOver and Accessibility Inspector, `performAccessibilityAudit()` in UI tests (iOS); axe and keyboard-only navigation (web)

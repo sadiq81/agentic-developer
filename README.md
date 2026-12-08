@@ -1,6 +1,6 @@
 # Agent kit
 
-A Claude plugin with agents and skills for multi-agent software development. Everything is generic, and `<placeholder>` marks what each project fills in. The repository is both the plugin and its own marketplace, so a push to `main` is how the kit is updated everywhere.
+A Claude plugin with agents and skills for multi-agent software development. The skills carry working defaults; what differs per project (commands, CI, secret store, contacts) lives in the Project section of each project's `CLAUDE.md`. The repository is both the plugin and its own marketplace, so a push to `main` is how the kit is updated everywhere.
 
 ## Install
 
@@ -19,7 +19,7 @@ Skills load in chat, Cowork and Claude Code. Agents load in Cowork and Claude Co
 
 ## Use in a project
 
-The plugin can't carry project instructions, so each project gets its own `CLAUDE.md`. Copy `templates/CLAUDE.md` into the project's root and fill in its Project section; it makes the main session the **lead**. Then fill in the placeholders in the skills the project uses.
+The plugin can't carry project instructions, so each project gets its own `CLAUDE.md`. Copy `templates/CLAUDE.md` into the project's root and fill in its Project section; it makes the main session the **lead**. The skills read project-specific values from that section.
 
 Project-specific versions of a skill go in the project's own `.claude/skills/` under a different name, so they don't clash with the plugin's.
 

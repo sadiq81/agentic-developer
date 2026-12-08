@@ -5,8 +5,8 @@ description: Conventions for designing data models and schemas - naming, keys, c
 
 # Data modelling
 
-- Database: <placeholder>. Naming: <placeholder: snake_case, plural tables, ...>.
-- Every table has a primary key: <placeholder: UUID v7 / bigint>.
+- Database: PostgreSQL. Naming: `snake_case`, plural table names, `<table>_id` for foreign keys, `created_at` / `updated_at` on every table.
+- Every table has a primary key: UUID (v7 where the database and ORM generate it, else v4).
 - Integrity lives in the database: NOT NULL, foreign keys, unique constraints, check constraints.
 - Timestamps in UTC: `created_at`, `updated_at`.
 - Index what you filter and join on, and check with the query plan.

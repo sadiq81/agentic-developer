@@ -15,7 +15,7 @@ Out of scope
 - ...
 ```
 
-- Name a real user type, not "the user". <placeholder: personas>
+- Name a real user type, not "the user". Personas are listed in the project's `CLAUDE.md` (Project section).
 - The outcome is a benefit, not a feature.
 - Criteria must be observable and testable.
 - Split any story that has more than about five criteria.
