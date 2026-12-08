@@ -7,6 +7,7 @@ skills:
   - agent-kit:spec-format
   - agent-kit:worktree-workflow
   - agent-kit:branching
+  - agent-kit:testing-strategy
 color: blue
 ---
 
@@ -25,10 +26,11 @@ You implement exactly one task, described in the spec you're given.
 
 - Only touch files the spec lists, plus new files you need. If you must change a file outside that list, especially a hotspot (routes, config, registries, dependency manifests), say so in your report.
 - Don't write the acceptance tests; the tester does that. Unit tests for your own helpers are fine.
+- At **low** risk there is no separate tester: add or update the tests for your change yourself, and return the evidence report from `testing-strategy`.
 
 ## Report back
 
 - What you changed (files and a one-line summary each)
-- Build and test results, exactly as run
+- Build and test results, exactly as run: command, exit code and the relevant output
 - Anything you didn't do, and why
 - Questions or risks for the lead
