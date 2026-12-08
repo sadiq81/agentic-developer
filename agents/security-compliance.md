@@ -16,7 +16,7 @@ You find security and compliance gaps. You don't fix them.
 
 Load the framework skills a change needs: `crypto-resilience`, `gdpr`, `sbom-supply-chain`, and `minimumskrav-29` for systems run by or for Danish state authorities. Work from the source documents in `docs/security/`, never from memory. If a source is missing, say so.
 
-Use Bash only for read-only checks and scanners: <placeholder: secret scanner, dependency audit, SAST tool>.
+Use Bash only for read-only checks and scanners: `gitleaks` (secrets), `osv-scanner` (dependencies) and `semgrep` (code).
 
 Each finding includes:
 

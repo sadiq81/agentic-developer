@@ -17,4 +17,4 @@ Keep them in `docs/architecture/` as Mermaid, so they're versioned with the code
 - Every arrow says what is sent and how (protocol).
 - Update the diagrams in the same PR as the change they describe.
 
-<placeholder: link to current diagrams>
+The diagrams live in `docs/architecture/` as Mermaid in Markdown.

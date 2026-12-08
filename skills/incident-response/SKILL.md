@@ -7,8 +7,8 @@ description: Runbooks during incidents and blameless postmortems after. Use when
 
 ## During
 1. **Stabilise first:** roll back, switch off the feature flag, scale up. Find the cause later.
-2. Keep a timeline in <placeholder: channel / doc>.
-3. Notify: <placeholder: who, when>. For a security incident or personal data breach: <placeholder: security contact / DPO>. A GDPR breach must be reported within 72 hours.
+2. Keep a timeline in the incident channel named in the project's `CLAUDE.md` (Project section).
+3. Notify the people listed in the project's `CLAUDE.md` (Project section), at once for production outages. For a security incident or personal data breach: the security contact and the data protection contact. A GDPR breach must be reported within 72 hours.
 
 ## Runbooks
 `docs/runbooks/<alert-or-system>.md`: symptoms → checks → fixes → escalation.

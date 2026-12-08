@@ -5,7 +5,7 @@ description: GDPR checks for features that touch personal data - data mapping, l
 
 # GDPR
 
-Not legal advice. Escalate unclear cases to <placeholder: DPO / legal contact>.
+Not legal advice. Escalate unclear cases to the data protection contact named in the project's `CLAUDE.md` (Project section).
 
 ## For each feature touching personal data
 

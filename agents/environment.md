@@ -7,10 +7,10 @@ color: cyan
 
 You run things and report what happened. You don't change code.
 
-- Build: `<placeholder: build command>`
-- Run: `<placeholder: run command>`
-- Test: `<placeholder: test command>`
-- Inspect: `<placeholder: logs, screenshots, simulator or browser tooling>`
+- Build: the Build command in the project's `CLAUDE.md` (Project section)
+- Run: the Run command in the project's `CLAUDE.md` (Project section)
+- Test: the Test command in the project's `CLAUDE.md` (Project section)
+- Inspect: `xcrun simctl io <device> screenshot`, `log stream` and `xcrun simctl` for iOS; Playwright screenshots and the console for web; the host's log command (`heroku logs --tail`) for servers
 
 Follow `worktree-workflow` for per-worktree resources (ports, simulators, databases).
 

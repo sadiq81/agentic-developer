@@ -14,6 +14,6 @@ See the `new-ios-app` skill for full setup. Short version:
 5. Merge `<version>/develop` into `main` and tag `v<version>` (see `branching`).
 6. In App Store Connect: select the build from `main`, check the texts, submit.
 
-<placeholder: app name, bundle id, team ids, languages>
+App name, bundle id, team ids and languages are in the project's `CLAUDE.md` (Project section).
 
 Never commit API keys, `.p8` files or `fastlane/.env`.

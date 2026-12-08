@@ -5,13 +5,13 @@ description: General application security checks based on OWASP Top 10 and ASVS.
 
 # OWASP / ASVS
 
-Target level: <placeholder: ASVS L1 / L2 / L3>. Source: <placeholder: pinned ASVS version in docs/security/>.
+Target level: Level 2, unless the project's `CLAUDE.md` sets another. Source: ASVS 5.0.0 (May 2025), saved in `docs/security/`; cite requirements as `v5.0.0-<chapter>.<section>.<requirement>`.
 
 | Area | Check |
 | --- | --- |
 | Access control | Authorisation on every request and object. Deny by default. |
 | Injection | Parameterised queries, output encoding, no shell commands built from strings |
-| Authentication | <placeholder: identity provider / MitID / OIDC>, MFA, rate limiting |
+| Authentication | OpenID Connect via the project's identity provider (MitID through a broker for citizens), MFA, rate limiting |
 | Sessions | Secure, HttpOnly and SameSite cookies, timeout, rotation on login |
 | Crypto | See `crypto-resilience` |
 | Input validation | Allow-lists, size limits, server-side checks |

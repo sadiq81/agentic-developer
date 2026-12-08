@@ -54,8 +54,40 @@ The workflow above uses `implementer`, `tester` and `reviewer` on every task. Ad
 
 ## Project
 
-<!-- Fill in per project: what it is, stack, how to build, how to test, which stack skill applies. -->
-- What: 
-- Stack skill: 
-- Build: 
-- Test: 
+<!-- Fill in per project. The agent-kit skills point here for everything that differs between projects. Delete lines that don't apply. -->
+
+**Basics**
+- What:
+- Stack skill: (e.g. `swift-ios` + `ios-module`, `swift-vapor`)
+- App name, bundle id, team ids:
+- Languages: English + Danish
+
+**Commands**
+- Build:
+- Run:
+- Test:
+- E2E: (tool and command)
+- Inspect: (logs, simulator, browser)
+
+**Delivery**
+- CI platform, and how agents read results: (e.g. GitHub Actions, `gh run view --log-failed`)
+- Deploy target:
+- IaC tool and cloud: (default Terraform)
+- Secret store:
+
+**Quality**
+- Key flows for E2E tests:
+- Performance budgets that differ from `performance-testing`:
+- ASVS level: (default L2)
+- Danish state system (`minimumskrav-29`): yes / no
+
+**Operations**
+- Observability stack and log retention:
+- Business metrics:
+- Incident channel, and who to notify:
+
+**People and compliance**
+- Personas:
+- Security contact:
+- Data protection contact (DPO):
+- Post-quantum target dates: (if the organisation has a plan)

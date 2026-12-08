@@ -5,7 +5,7 @@ description: Safe, backward-compatible database and persisted-data migrations us
 
 # Migrations
 
-Tool: <placeholder: Flyway / Alembic / Prisma / EF / custom JSON versioning>.
+Tool: the stack's own migrations (Fluent for Vapor, Prisma for Node); for data stored on a device, versioned `Codable` with `decodeIfPresent` and defaults.
 
 ## Expand / contract
 1. **Expand:** add new columns or tables. Old code still works.

@@ -5,16 +5,16 @@ description: Logging, metrics, tracing and alerting conventions, including secur
 
 # Observability
 
-Stack: <placeholder: OpenTelemetry + ...>.
+Stack: as named in the project's `CLAUDE.md` (Project section).
 
 ## Logs
 - Structured (JSON), with timestamp, level, service, request/trace id and event name.
 - No secrets or personal data (see `gdpr`).
-- Security events are always logged: logins, failed logins, permission changes, admin actions, data exports. Retention: <placeholder>, matching the minimum requirements on logging.
+- Security events are always logged: logins, failed logins, permission changes, admin actions, data exports. Retention: as set in the project's `CLAUDE.md` (Project section); for Danish state systems at least 12 months, in UTC from one time source (`minimumskrav-29`, requirement 16).
 
 ## Metrics
 - Per endpoint or flow: rate, errors, duration.
-- Business metrics: <placeholder>.
+- Business metrics: those listed in the project's `CLAUDE.md` (Project section).
 
 ## Traces
 - Propagate trace context across service calls.

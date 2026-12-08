@@ -5,10 +5,10 @@ description: End-to-end tests for the key user flows through the real UI or API.
 
 # End-to-end testing
 
-- Cover only the key flows: <placeholder: e.g. sign up, log in, main action, payment>.
-- Tool: <placeholder: Playwright / XCUITest / Cypress / ...>
+- Cover only the key flows: the key flows listed in the project's `CLAUDE.md` (Project section).
+- Tool: as named in the project's `CLAUDE.md` (Project section)
 - Run against a fresh environment for each worktree (see `worktree-workflow`).
 - Select elements by role, label or a stable test id, never by CSS path or position.
 - Wait for conditions, never sleep.
 - Seed data per test and clean it up afterwards.
-- Command: `<placeholder>`
+- Command: the E2E command in the project's `CLAUDE.md` (Project section)
