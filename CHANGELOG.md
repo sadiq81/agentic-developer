@@ -7,15 +7,16 @@ The kit follows semantic versioning. Installed copies update when `version` in `
 A hardening release, from an external review (ChatGPT): close the gap between what agents are told and what is enforced.
 
 **Enforcement**
-- New write hook: inside a subagent it blocks file edits the agent's role doesn't allow. Reviewing and planning agents change nothing, the tester and debugger only tests, the docs writer only docs, the architecture advisor only ADRs. A project can add paths in `.claude/agent-kit.json`.
-- New `worktree-scope.py` and a **Scope** gate: the lead checks what an agent changed, including through shell commands, against its role.
+- New write hook: inside a subagent it blocks file edits the agent's role doesn't allow. Reviewing and planning agents change nothing, the tester and debugger only tests, the docs writer only README/CHANGELOG/CONTRIBUTING files, `docs/` (without ADRs) and store texts, the architecture advisor only ADRs. No restricted agent may edit agents, skills, hooks, templates, settings, CI, `CLAUDE.md` or specs, or write outside its repository (symlinks are resolved first). The hook fails closed: if it can't check a restricted agent's edit, it blocks it. A project can add paths in `.claude/agent-kit.json`.
+- New `worktree-scope.py` and a **Scope** gate at every risk level: the lead checks what each restricted agent changed, including through shell commands, against its role.
 - `templates/settings.json` turns the sandbox on: shell commands write only to the project and build folders, reach only allowlisted hosts, and can't read common credential files. The Xcode exceptions (DerivedData, simulators, SwiftPM caches; `xcodebuild` and `xcrun simctl` outside the sandbox) are **untested**.
-- More secret files denied: certificates and keystores, Terraform state, SSH, AWS and Kubernetes credentials, `.netrc`, git credentials. fastlane and `xcrun altool` ask first.
+- More secret files denied: certificates and keystores, Terraform state, SSH, AWS and Kubernetes credentials, `.netrc`, git credentials. fastlane and `xcrun altool` ask first, and so do `git remote add`/`set-url` and fetches or pulls from a URL, since git's network commands run outside the sandbox on the assumption that configured remotes are trusted.
 - `agent-security` sets out which layer enforces what.
 
 **Validation**
 - `validate-kit.py` restructured into one check per area. It now requires a version, checks the release tag against it, requires every agent to have known tools, the `Skill` tool and `maxTurns` within 10-200, forbids write tools for read-only agents and `isolation: worktree`, checks hook scripts exist and are executable, checks each copied third-party skill has its licence, and checks the README's Skills section.
-- New test suite (`tests/`): 20 validator tests on deliberately broken copies of the kit, and 8 tests for the agent file rules.
+- New test suite (`tests/`): 20 validator tests on deliberately broken copies of the kit, and 12 tests for the agent file rules, including paths outside the repository, symlink escapes, malformed input, a missing policy and governing files.
+- Python bytecode is ignored and no longer committed.
 - CI: Ubuntu and macOS jobs, ShellCheck, the tag check on release tags, time limits.
 
 **Worktrees**

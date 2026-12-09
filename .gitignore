@@ -1,2 +1,4 @@
 .claude/worktrees/
 .claude/lead-status.md
+__pycache__/
+*.py[cod]

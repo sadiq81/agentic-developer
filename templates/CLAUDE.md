@@ -43,7 +43,7 @@ A gate passes on evidence, never on an agent's statement that something works. E
 | Build | Build command output, or a green CI run | All but trivial |
 | Tests | The tester's evidence report: criteria, suites run, regression suite, what stayed unverified | Low (implementer's run), standard, high |
 | Review | The reviewer's report with no blocking findings | Low, standard, high |
-| Scope | `worktree-scope.py` passes for every agent that worked in the worktree after the implementer (record `HEAD` before each handoff) | Standard, high |
+| Scope | `worktree-scope.py` passes for every restricted agent (reviewer, tester, debugger, docs writer and the other reviewers) that worked in the worktree; record `HEAD` before each handoff | Every level where one of them ran, low included |
 | Security | `security-compliance` report with no blocking findings; scanners from `ci-pipeline` green | High, and any change it is triggered for |
 | Acceptance | The `product` agent confirms the user scenarios behave as the developer asked (`ux-reviewer` for UI) | High; standard when user-facing |
 | Integration | Tests rerun green on the merged result | Every merge |

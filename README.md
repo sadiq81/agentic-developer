@@ -22,7 +22,7 @@ More domains will be added the same way: one opinionated stack skill each, writt
 You don't need the whole kit on day one.
 
 1. Install the plugin (below).
-2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`. It turns on the sandbox, keeps the file tools away from common secret files (env files, keys, certificates, Terraform state, SSH, AWS and Kubernetes credentials), and asks before pushes, installs, Heroku, Azure, Terraform, fastlane and PR merges. Add your git host and registries to its allowlist if they aren't GitHub, npm or PyPI (`agent-security`). Leave the rest for later.
+2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`. It turns on the sandbox, keeps the file tools away from common secret files (env files, keys, certificates, Terraform state, SSH, AWS and Kubernetes credentials), and asks before pushes, installs, Heroku, Azure, Terraform, fastlane, PR merges, new git remotes and fetches from URLs. Add your git host and registries to its allowlist if they aren't GitHub, npm or PyPI (`agent-security`). Leave the rest for later.
 3. Give the lead a small task and say it's **low risk**. It runs the implementer in a worktree, then the reviewer, and merges once the build and tests pass and the review has no blocking findings.
 4. Move up to standard and high risk as you need them. Gates, metrics, pinned versions and the other Project fields can come later.
 

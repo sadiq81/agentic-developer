@@ -37,7 +37,8 @@ class PolicyTests(unittest.TestCase):
         for rel in ["README.md", "docs/runbooks/restore.md", "docs/architecture/c4.png", "CHANGELOG.md",
                     "fastlane/metadata/da/release_notes.txt"]:
             self.assertTrue(path_policy.is_docs_path(rel), rel)
-        for rel in ["Sources/App/Login.swift", "Package.swift", ".github/workflows/ci.yml"]:
+        for rel in ["Sources/App/Login.swift", "Package.swift", ".github/workflows/ci.yml", "agents/reviewer.md",
+                    "skills/gdpr/SKILL.md", "CLAUDE.md", "specs/Task-1.md", "docs/adr/0001-x.md", "notes.md"]:
             self.assertFalse(path_policy.is_docs_path(rel), rel)
 
     def test_check(self):
@@ -57,15 +58,22 @@ class PolicyTests(unittest.TestCase):
 
 
 class HookTests(unittest.TestCase):
-    def run_hook(self, agent, file_path, cwd):
+    def raw_hook(self, stdin, plugin_root=ROOT):
+        return subprocess.run([sys.executable, str(ROOT / "hooks" / "check-agent-write.py")], input=stdin,
+                              capture_output=True, text=True, env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(plugin_root)})
+
+    def decision(self, out):
+        if out.returncode == 2:
+            return "block"
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"] if out.stdout.strip() else "allow"
+
+    def run_hook(self, agent, file_path, cwd, plugin_root=ROOT):
         event = {"hook_event_name": "PreToolUse", "tool_name": "Write", "cwd": cwd,
                  "tool_input": {"file_path": file_path, "content": "x"}}
         if agent:
             event["agent_type"] = agent
-        out = subprocess.run([sys.executable, str(ROOT / "hooks" / "check-agent-write.py")], input=json.dumps(event),
-                             capture_output=True, text=True, env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)})
-        self.assertEqual(out.returncode, 0, out.stderr)
-        return json.loads(out.stdout)["hookSpecificOutput"]["permissionDecision"] if out.stdout.strip() else "allow"
+        return self.decision(self.raw_hook(json.dumps(event), plugin_root))
 
     def test_hook(self):
         with tempfile.TemporaryDirectory() as d:
@@ -83,11 +91,52 @@ class HookTests(unittest.TestCase):
             self.assertEqual(self.run_hook("agent-kit:implementer", src, d), "allow")
             self.assertEqual(self.run_hook(None, src, d), "allow")  # the lead
 
-    def test_hook_survives_bad_input(self):
-        out = subprocess.run([sys.executable, str(ROOT / "hooks" / "check-agent-write.py")], input="not json",
-                             capture_output=True, text=True)
-        self.assertEqual(out.returncode, 0)
-        self.assertEqual(out.stdout, "")
+    def worktree(self, d):
+        git(d, "init", "-q")
+        wt = Path(d) / "repo"
+        wt.mkdir()
+        (wt / ".git").write_text("gitdir: elsewhere\n")
+        return wt
+
+    def test_paths_outside_the_repository_are_refused(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            wt = self.worktree(d)
+            self.assertNotEqual(self.run_hook("agent-kit:tester", f"{outside}/test_payload.py", str(wt)), "allow")
+            self.assertNotEqual(self.run_hook("agent-kit:docs-writer", f"{outside}/notes.md", str(wt)), "allow")
+            self.assertNotEqual(self.run_hook("agent-kit:tester", str(wt / ".." / ".." / "x_test.py"), str(wt)), "allow")
+            self.assertEqual(self.run_hook("agent-kit:implementer", f"{outside}/scratch.txt", str(wt)), "allow")
+
+    def test_symlink_out_of_the_repository_is_refused(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            wt = self.worktree(d)
+            (wt / "AppTests").mkdir()
+            (wt / "AppTests" / "escape").symlink_to(outside)
+            self.assertNotEqual(self.run_hook("agent-kit:tester", str(wt / "AppTests" / "escape" / "evil_test.py"), str(wt)), "allow")
+            (wt / "AppTests" / "inside").symlink_to(wt / "AppTests")
+            self.assertEqual(self.run_hook("agent-kit:tester", str(wt / "AppTests" / "inside" / "ATests.swift"), str(wt)), "allow")
+
+    def test_malformed_input_blocks(self):
+        for stdin in ["not json", "[]", json.dumps({"agent_type": "agent-kit:reviewer", "tool_input": "oops"}),
+                      json.dumps({"agent_type": "agent-kit:tester", "tool_input": {}}),
+                      json.dumps({"agent_type": "agent-kit:tester", "tool_input": {"file_path": 42}})]:
+            self.assertEqual(self.decision(self.raw_hook(stdin)), "block", stdin)
+
+    def test_missing_policy_blocks_restricted_agents_only(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as empty_plugin:
+            wt = self.worktree(d)
+            self.assertEqual(self.run_hook("agent-kit:tester", str(wt / "AppTests" / "ATests.swift"), str(wt), empty_plugin), "block")
+            self.assertEqual(self.run_hook(None, str(wt / "Sources" / "A.swift"), str(wt), empty_plugin), "allow")
+
+    def test_governing_files_are_off_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            wt = self.worktree(d)
+            for rel in ["agents/reviewer.md", "skills/agent-security/SKILL.md", "CLAUDE.md", "specs/Task-1.md",
+                        "docs/adr/0001-x.md", "hooks/hooks.json", ".claude/settings.json", ".github/workflows/ci.yml",
+                        "templates/CLAUDE.md", "notes.md"]:
+                self.assertEqual(self.run_hook("agent-kit:docs-writer", str(wt / rel), str(wt)), "deny", rel)
+            self.assertEqual(self.run_hook("agent-kit:tester", str(wt / "skills" / "x" / "tests" / "a_test.py"), str(wt)), "deny")
+            for rel in ["README.md", "docs/runbooks/restore.md", "Sources/Feature/README.md", "fastlane/metadata/da/release_notes.txt"]:
+                self.assertEqual(self.run_hook("agent-kit:docs-writer", str(wt / rel), str(wt)), "allow", rel)
 
 
 class ScopeTests(unittest.TestCase):

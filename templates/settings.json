@@ -35,7 +35,17 @@
       "Bash(terraform apply:*)",
       "Bash(gh pr merge:*)",
       "Bash(xcrun altool:*)",
-      "Bash(fastlane:*)"
+      "Bash(fastlane:*)",
+      "Bash(git remote add:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git fetch http:*)",
+      "Bash(git fetch https:*)",
+      "Bash(git fetch git@:*)",
+      "Bash(git fetch ssh:*)",
+      "Bash(git pull http:*)",
+      "Bash(git pull https:*)",
+      "Bash(git pull git@:*)",
+      "Bash(git pull ssh:*)"
     ]
   },
   "sandbox": {
@@ -62,11 +72,26 @@
     },
     "credentials": {
       "files": [
-        { "path": "~/.ssh", "mode": "deny" },
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.kube/config", "mode": "deny" },
-        { "path": "~/.netrc", "mode": "deny" },
-        { "path": "~/.git-credentials", "mode": "deny" }
+        {
+          "path": "~/.ssh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.aws/credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.kube/config",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.netrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.git-credentials",
+          "mode": "deny"
+        }
       ]
     },
     "excludedCommands": [

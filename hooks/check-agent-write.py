@@ -6,6 +6,10 @@ the agent's role doesn't allow (see skills/worktree-workflow/scripts/path_policy
 agents change nothing, the tester and debugger change only tests, the docs writer only docs, the
 architecture advisor only ADRs. The lead and the other agents are unrestricted.
 
+It fails closed: when the input can't be read, the policy can't be loaded, or a restricted agent's
+path can't be resolved inside its repository, it blocks (exit code 2). Only a call it can positively
+attribute to the lead or an unrestricted agent goes ahead without a check.
+
 It covers the file tools only. Shell commands are contained by the sandbox and checked afterwards
 with worktree-scope.py.
 """
@@ -14,38 +18,58 @@ import os
 import sys
 from pathlib import Path
 
-root = Path(os.environ.get("CLAUDE_PLUGIN_ROOT", Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(root / "skills" / "worktree-workflow" / "scripts"))
+
+def block(reason):
+    print(f"agent-kit write hook: {reason}. Report it to the lead instead.", file=sys.stderr)
+    sys.exit(2)
+
 
 try:
-    import path_policy
     event = json.load(sys.stdin)
-except Exception as exc:  # A broken hook must not stop the lead; report it instead.
-    print(f"agent-kit write hook couldn't run: {exc}", file=sys.stderr)
-    sys.exit(0)
+    if not isinstance(event, dict):
+        raise ValueError("input is not a JSON object")
+except Exception as exc:
+    block(f"couldn't read the tool call ({exc}), so it can't be checked")
 
-role = path_policy.role_of(event.get("agent_type"))
-if role is None:
-    sys.exit(0)
+agent_type = event.get("agent_type")
+if not agent_type:
+    sys.exit(0)  # the lead's own session: unrestricted
 
-tool_input = event.get("tool_input") or {}
-file_path = tool_input.get("file_path") or tool_input.get("notebook_path")
-if not file_path:
-    sys.exit(0)
+root = Path(os.environ.get("CLAUDE_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent)
+sys.path.insert(0, str(root / "skills" / "worktree-workflow" / "scripts"))
+try:
+    import path_policy
+except Exception as exc:
+    block(f"the role policy couldn't be loaded ({exc}), so {agent_type}'s change can't be checked")
 
-path = Path(file_path)
-if not path.is_absolute():
-    path = Path(event.get("cwd") or os.getcwd()) / path
-repo = path_policy.repo_root(path.parent)
-rel = path.resolve().relative_to(repo.resolve()).as_posix() if repo else path.name
+try:
+    role = path_policy.role_of(agent_type)
+    if role is None:
+        sys.exit(0)  # an unrestricted agent
 
-reason = path_policy.check(role, rel, repo)
+    tool_input = event.get("tool_input")
+    if not isinstance(tool_input, dict):
+        block(f"{agent_type}: the tool input is missing or malformed")
+    file_path = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if not isinstance(file_path, str) or not file_path:
+        block(f"{agent_type}: no file path to check")
+
+    rel, repo = path_policy.repo_relative(file_path, event.get("cwd") or os.getcwd())
+    if rel is None:
+        block(f"{agent_type} may only change files inside its repository, not {file_path}")
+
+    reason = path_policy.check(role, rel, repo)
+except SystemExit:
+    raise
+except Exception as exc:
+    block(f"{agent_type}: the change couldn't be checked ({type(exc).__name__}: {exc})")
+
 if reason:
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": f"agent-kit: {event.get('agent_type')}: {reason}. Report it to the lead instead.",
+            "permissionDecisionReason": f"agent-kit: {agent_type}: {reason}. Report it to the lead instead.",
         }
     }))
 sys.exit(0)

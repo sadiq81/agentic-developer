@@ -3,15 +3,19 @@
 Roles:
   read-only   reviewer, security-compliance, ux-reviewer, planner, explorer, product, environment
   tests       tester, debugger: test code, fixtures and snapshots only
-  docs        docs-writer: documentation and release texts only
+  docs        docs-writer: README, CHANGELOG and CONTRIBUTING files, docs/ (except ADRs) and store texts
   decisions   architecture-advisor: ADRs only
   any other agent (implementer, integrator, devops, data, maintenance, the lead) is unrestricted.
 
 A project can add patterns in .claude/agent-kit.json at its root:
   {"testPaths": ["Sources/TestSupport/**"], "docsPaths": ["site/**"]}
+
+No restricted agent may change the files that govern agents and the workflow (agents, skills, hooks,
+templates, Claude settings, CI, CLAUDE.md, AGENTS.md, specs), whatever its role otherwise allows.
 """
 import fnmatch
 import json
+import os
 import re
 from pathlib import Path, PurePosixPath
 
@@ -34,7 +38,10 @@ TEST_FILE = re.compile(
     r"|^conftest\.py$"
     r"|Tests?\.(kt|java)$"
 )
-DOCS_FILE = re.compile(r"\.(md|mdx|rst|adoc)$|^(README|CHANGELOG|CONTRIBUTING)(\..*)?$", re.I)
+DOCS_NAME = re.compile(r"^(README|CHANGELOG|CONTRIBUTING)(\.[A-Za-z0-9]+)?$", re.I)
+GOVERNING_DIRS = ("agents/", "skills/", "hooks/", "templates/", ".claude/", ".claude-plugin/", ".github/", "specs/")
+GOVERNING_NAMES = {"CLAUDE.md", "AGENTS.md", "CLAUDE.local.md"}
+DECISION_DIRS = ("docs/adr/", "docs/decisions/")
 
 
 def role_of(agent_type):
@@ -52,6 +59,25 @@ def repo_root(path):
         if (candidate / ".git").exists():
             return candidate
     return None
+
+
+def repo_relative(file_path, cwd):
+    """(path relative to its repository, repository) after resolving symlinks, or (None, None) when
+    the file isn't inside a repository or a symlink leads it out of the one it's written through."""
+    lexical = Path(os.path.normpath(Path(cwd, file_path)))
+    repo = repo_root(lexical.parent)
+    if repo is None:
+        return None, None
+    real, real_repo = lexical.resolve(), repo.resolve()
+    try:
+        return real.relative_to(real_repo).as_posix(), real_repo
+    except ValueError:
+        return None, None
+
+
+def is_governing(rel):
+    parts = PurePosixPath(rel).parts
+    return rel.startswith(GOVERNING_DIRS) or bool(parts and parts[-1] in GOVERNING_NAMES)
 
 
 def extra_patterns(root, key):
@@ -72,16 +98,19 @@ def is_test_path(rel, root=None):
 
 
 def is_docs_path(rel, root=None):
+    """README, CHANGELOG and CONTRIBUTING files, docs/ without the ADRs, and store texts."""
+    if is_governing(rel) or is_decision_path(rel):
+        return False
     parts = PurePosixPath(rel).parts
-    if parts and (parts[0] == "docs" or DOCS_FILE.search(parts[-1])):
+    if parts and DOCS_NAME.match(parts[-1]):
         return True
-    if rel.startswith("fastlane/metadata/"):
+    if rel.startswith(("docs/", "fastlane/metadata/")):
         return True
     return any(fnmatch.fnmatch(rel, pat) for pat in extra_patterns(root, "docsPaths")) if root else False
 
 
 def is_decision_path(rel):
-    return rel.startswith(("docs/adr/", "docs/decisions/"))
+    return rel.startswith(DECISION_DIRS)
 
 
 def check(role, rel, root=None):
@@ -90,6 +119,8 @@ def check(role, rel, root=None):
         return None
     if role == "read-only":
         return "this agent is read-only and may not change files"
+    if is_governing(rel):
+        return f"{rel} governs the agents or the workflow; only the developer, the lead or an implementer changes it"
     if role == "tests" and not is_test_path(rel, root):
         return f"this agent may only change test files, and {rel} isn't one"
     if role == "docs" and not is_docs_path(rel, root):
