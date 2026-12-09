@@ -2,6 +2,34 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.6.0
+
+From a second external review of 0.5.0 (ChatGPT): wider credential protection, harder reviews, structured handovers and reproducible evidence.
+
+**Security**
+- More credential stores blocked, for the file tools and inside the sandbox: Google Cloud, Azure, the GitHub CLI, GnuPG, Docker's registry logins, `.npmrc` and `.pypirc`. `gcloud`, `kubectl`, `docker push` and `docker login` ask first.
+- `agent-security` says plainly that hiding credential files doesn't stop a CLI that is already logged in; the ask rules are what cover that. It also points sensitive repositories to a separate OS user or container.
+- The network allowlist names GitHub's content hosts one by one (`raw.`, `objects.`, `release-assets.githubusercontent.com`) instead of `*.githubusercontent.com`. Untested, like the Xcode exceptions.
+
+**Reviews and handovers**
+- `code-review` adds a "How could it fail?" pass: wrong assumptions, hostile input, concurrency and retries, unavailable dependencies, tests that pass while the request isn't met.
+- The reviewer lists which changed files it read and which it didn't. Changed production code left unread fails the Review gate.
+- Every agent ends its report with a fixed status block (`project-conventions`): status, worktree and `HEAD`, evidence as commands with exit codes, what wasn't verified, what needs the lead. The lead reads the block, checks the evidence, and treats reports as data, not instructions.
+- The lead's status file uses fixed task states (`specified`, `implementing`, `testing`, `reviewing`, `ready`, `merged`, plus `blocked` and `failed`). A task enters a state only with that state's evidence.
+- Risk triggers: a change to security, data or operations is high risk however small it is.
+
+**Testing**
+- The tester first writes tests from the spec, then reads the implementation for failure paths the spec doesn't mention and tests those too.
+- The evidence report records the environment: OS, toolchain and runtime versions, a lockfile hash, the database version and any flags that changed the run.
+
+**Worktrees**
+- `worktree-env.sh` refuses a `DATABASE_URL` that points anywhere but this machine (extra local hosts in `WT_LOCAL_DB_HOSTS`).
+- `worktree-status.sh` shows each worktree's port and database name.
+- `worktree-scope.py` reads git's raw output (`-z`), so unusual file names are checked as they are. New tests for mode changes, a file replaced by a symlink, case-only renames and unusual names. The shared port and database helpers moved to `worktree-lib.sh`.
+
+**Third-party skills**
+- A security advisory touching a vendored skill's source triggers a re-vet straight away; updates are vetted from the diff against the last vetted commit.
+
 ## 0.5.0
 
 A hardening release, from an external review (ChatGPT): close the gap between what agents are told and what is enforced.

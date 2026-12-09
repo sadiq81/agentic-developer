@@ -210,6 +210,44 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(out.returncode, 1, out.stdout)
             self.assertIn("agents/reviewer.md", out.stdout)
 
+    def scope_repo(self, d):
+        git(d, "init", "-q", "-b", "main")
+        git(d, "config", "core.ignorecase", "false")
+        (Path(d) / "agents").mkdir()
+        (Path(d) / "agents" / "reviewer.md").write_text("You review code.\n")
+        (Path(d) / "hooks").mkdir()
+        (Path(d) / "hooks" / "check.sh").write_text("#!/bin/sh\n")
+        git(d, "add", ".")
+        git(d, "commit", "-qm", "init")
+        return [sys.executable, str(SCRIPTS / "worktree-scope.py"), d, "--role", "docs-writer"]
+
+    def test_unusual_git_changes_are_caught(self):
+        cases = {
+            "mode change": lambda d: os.chmod(Path(d) / "hooks" / "check.sh", 0o755),
+            "file replaced by a symlink": lambda d: (os.remove(Path(d) / "agents" / "reviewer.md"),
+                                                     os.symlink("/etc/hosts", Path(d) / "agents" / "reviewer.md")),
+            "case-only rename": lambda d: git(d, "mv", "agents/reviewer.md", "agents/Reviewer.md"),
+            "unusual file name": lambda d: (Path(d) / "agents" / "ny \u00e6ndring \"x\".md").write_text("x"),
+        }
+        for name, change in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                scope = self.scope_repo(d)
+                start = git(d, "rev-parse", "HEAD").strip()
+                change(d)
+                out = subprocess.run(scope, capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1, out.stdout)
+                self.assertIn("agents/" if name != "mode change" else "hooks/check.sh", out.stdout)
+                git(d, "add", "-A")
+                git(d, "commit", "-qm", name)
+                out = subprocess.run([*scope, "--since", start], capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1, (name, out.stdout))
+
+    def test_unusual_file_names_are_reported_raw(self):
+        with tempfile.TemporaryDirectory() as d:
+            scope = self.scope_repo(d)
+            (Path(d) / "agents" / "\u00e6\u00f8\u00e5.md").write_text("x")
+            out = subprocess.run(scope, capture_output=True, text=True)
+            self.assertIn("agents/\u00e6\u00f8\u00e5.md", out.stdout)
 
 if __name__ == "__main__":
     unittest.main()

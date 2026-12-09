@@ -30,4 +30,4 @@ A skill is instructions your agents will follow, and sometimes scripts they will
 **Changes made:** ... (e.g. removed a script, narrowed tools)
 ```
 
-Record installed third-party skills in `docs/third-party-skills.md`: name, source, commit, date, verdict. Re-vet when you update to a new commit.
+Record installed third-party skills in `docs/third-party-skills.md`: name, source, commit, date, verdict. Re-vet when you update to a new commit, by reading the diff from the vetted commit: changed scripts, new network calls, new tools or permissions, a changed licence. Re-vet straight away, without waiting for the scheduled review, when a security advisory or reported issue touches the skill's source.

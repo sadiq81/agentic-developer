@@ -34,8 +34,8 @@ The lifecycle checks are scripts, so they don't depend on an agent remembering t
 
 | Script | When | What it does |
 | --- | --- | --- |
-| `worktree-env.sh [path]` | Right after creating a worktree, and in every command that starts a server, database or simulator | Verifies the path is a task worktree (not the main checkout) and prints `PORT`, `DB_NAME` (prefixed `wt_`), `SIMULATOR_NAME` and `DERIVED_DATA_PATH` for it. Fails if its port collides with another worktree's. Use it as `eval "$(worktree-env.sh)"`. |
-| `worktree-status.sh [--days N]` | At the start and end of each session, and before merging | Lists every worktree with branch, age and state: active, not started, dirty, stale (no commit or creation in N days, default 3), merged, or missing from disk. Exits 1 if any is stale, merged or missing. |
+| `worktree-env.sh [path]` | Right after creating a worktree, and in every command that starts a server, database or simulator | Verifies the path is a task worktree (not the main checkout) and prints `PORT`, `DB_NAME` (prefixed `wt_`), `SIMULATOR_NAME` and `DERIVED_DATA_PATH` for it. Fails if its port or database name collides with another worktree's, or if `DATABASE_URL` is set and points at a host other than this machine (list extra local hosts, such as a compose service name, in `WT_LOCAL_DB_HOSTS`). Use it as `eval "$(worktree-env.sh)"`. |
+| `worktree-status.sh [--days N]` | At the start and end of each session, and before merging | Lists every worktree with branch, age, port, database name and state: active, not started, dirty, stale (no commit or creation in N days, default 3), merged, or missing from disk. Exits 1 if any is stale, merged or missing. |
 | `worktree-cleanup.sh <path> [--force]` | When a task is merged, or abandoned | Removes the worktree, deletes its branch once merged into `main` or a `develop` branch, and does the same for every worktree whose folder was already deleted. Prints the database and simulator to drop (and reports a port collision), then `git worktree list`. Refuses a worktree with uncommitted changes unless `--force`. |
 
 | `worktree-scope.py <worktree> --role <agent> [--since <commit>]` | When the tester, debugger, docs writer or a reviewing agent returns | Fails if the agent changed files its role doesn't allow, including through shell commands: reviewers nothing, tester and debugger only tests, docs writer only docs. Record the worktree's `HEAD` before the handoff and pass it as `--since`. |
@@ -51,7 +51,7 @@ Git keeps the files apart. Everything else you have to keep apart yourself:
 | Shared resource | Rule |
 | --- | --- |
 | Ports | `PORT` from `worktree-env.sh`, derived from the worktree name. Never hardcode a port in a task. |
-| Local database | One database or schema per worktree, named `DB_NAME` from `worktree-env.sh`. Never point two worktrees at the same one. |
+| Local database | One database or schema per worktree, named `DB_NAME` from `worktree-env.sh`. Never point two worktrees at the same one, and never at a shared or production database: `worktree-env.sh` refuses a `DATABASE_URL` that isn't local. Drop the worktree's database when you clean it up. |
 | Build output and caches | Keep them inside the worktree (the default for most tools). For Xcode, pass `-derivedDataPath ./.build`. |
 | Simulators and emulators | One per worktree, cloned from a base device and named after the worktree. See the stack skill. |
 | Dependencies | Install per worktree. Don't share `node_modules`, virtualenvs and so on. |

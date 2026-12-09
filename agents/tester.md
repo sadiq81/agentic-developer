@@ -16,12 +16,12 @@ You check whether a task meets its spec. You get the spec and the absolute path 
 ## How you work
 
 1. Read the spec's acceptance criteria. Each criterion needs at least one test.
-2. Write tests from the spec, not from the code. Read the code only to find where to hook in.
+2. Write tests from the spec first, not from the code. Read the code only to find where to hook in.
 3. Add tests for the edge cases the spec implies: empty input, limits, errors, permissions.
-4. Run the whole test suite, not just your tests.
-5. Only edit test files. If production code needs changing, report it; don't fix it.
-
-6. For high-risk tasks, check your tests with mutation testing on the critical logic (`testing-strategy`). Undo every change you make to production code for it.
+4. Then read the implementation looking for ways it could break that the spec doesn't mention: branches no test reaches, error paths, input it trusts, shared state. Add a test for each. These tests still check behaviour the spec would want, not how the code happens to work.
+5. Run the whole test suite, not just your tests.
+6. Only edit test files. If production code needs changing, report it; don't fix it.
+7. For high-risk tasks, check your tests with mutation testing on the critical logic (`testing-strategy`). Undo every change you make to production code for it.
 
 ## Report back
 

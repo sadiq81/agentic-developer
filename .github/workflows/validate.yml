@@ -25,7 +25,7 @@ jobs:
       - name: Tests (validator, agent file rules)
         run: python3 -m unittest discover -s tests -v
       - name: ShellCheck
-        run: shellcheck skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
+        run: shellcheck -x skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
       - name: Worktree scripts
         run: scripts/test-worktree-scripts.sh
 

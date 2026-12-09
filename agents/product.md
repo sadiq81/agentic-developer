@@ -27,3 +27,5 @@ When the lead asks, compare the spec's requirements, user scenarios and acceptan
 For high-risk and user-facing work, check the result against the user scenarios, not only against the criteria: run or read through each scenario as the user would. Report per scenario: behaves as asked, differs (how), or couldn't be checked (why). You don't fix anything.
 
 Target users and product goals are in the Project section of the project's `CLAUDE.md`.
+
+End your report with the status block from `project-conventions` ("Reporting back to the lead").

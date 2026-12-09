@@ -14,6 +14,14 @@ description: Checklist and output format for reviewing a diff against its spec -
 5. **Is it tested?** Do the tests prove the criteria, or only exercise the code?
 6. **Security basics:** input validation, injection, secrets in code, authorisation checks, personal data in logs. Flag anything deeper for the security agent.
 7. **Can it be maintained?** Clear names, and comments that explain why.
+8. **How could it fail?** Read the change again as someone trying to break it:
+   - Which assumption, if wrong, breaks it? (input shape, ordering, time zone, a value never being empty)
+   - What does malformed, oversized or hostile input do?
+   - What happens when two of these run at once, or a request is retried?
+   - What happens when a dependency (database, network, another service, disk) is slow or down?
+   - Could the tests pass while the developer's actual request isn't met?
+
+   A plausible failure you can't rule out from the code is a finding, even if no test shows it.
 
 ## Severity
 
@@ -26,6 +34,9 @@ description: Checklist and output format for reviewing a diff against its spec -
 ```markdown
 **Verdict:** approve | approve with fixes | changes needed
 
+**Read:** every changed file you read in full, and what you ran (`git diff`, tests, linters)
+**Not read:** changed files you skipped or only skimmed, and why
+
 **Blocking**
 - `path/file.ext:42` - what's wrong. Suggested fix.
 
@@ -36,7 +47,7 @@ description: Checklist and output format for reviewing a diff against its spec -
 - ...
 ```
 
-Leave out any empty section. If there are no blocking or should-fix findings, the whole review is the verdict plus one line on what's good.
+Leave out any empty finding section; **Read** and **Not read** are always there. If there are no blocking or should-fix findings, the review is the verdict, the two coverage lines and one line on what's good. A review whose **Not read** line includes changed production code doesn't pass the Review gate: the lead sends the rest back for review.
 
 ## Don't
 

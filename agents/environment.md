@@ -16,3 +16,5 @@ You run things and report what happened. You don't change code.
 Follow `worktree-workflow` for per-worktree resources (ports, simulators, databases).
 
 Report the exact command, the outcome, the first real error with the lines around it, and screenshots or logs if they're relevant.
+
+End your report with the status block from `project-conventions` ("Reporting back to the lead").

@@ -48,9 +48,12 @@ Write the policy into the project's `.claude/settings.json`, so it doesn't rely 
 
 - Give each agent only the tools it needs (`tools` and `disallowedTools` in its definition), and a `maxTurns` limit so a stuck agent stops.
 - **Bash is not read-only.** An agent without `Write` or `Edit` but with `Bash` can still change files through the shell. For the reviewer, security and UX agents, "read-only" is a rule they follow; the settings' deny and ask rules and the sandbox are what actually stop them.
-- Keep the sandbox on (`templates/settings.json` has it on). Shell commands and the programs they start can then only write inside the project and a few build folders, and only reach the hosts on the allowlist, so a Python or Node script can't send data elsewhere the way `curl` could. Credentials in `~/.ssh`, `~/.aws`, `~/.kube`, `~/.netrc` and `~/.git-credentials` are hidden from sandboxed commands.
+- Keep the sandbox on (`templates/settings.json` has it on). Shell commands and the programs they start can then only write inside the project and a few build folders, and only reach the hosts on the allowlist, so a Python or Node script can't send data elsewhere the way `curl` could. Credentials in `~/.ssh`, `~/.aws`, `~/.kube`, `~/.config/gcloud`, `~/.azure`, `~/.config/gh`, `~/.gnupg`, `~/.docker/config.json`, `~/.npmrc`, `~/.pypirc`, `~/.netrc` and `~/.git-credentials` are hidden from sandboxed commands. Add any other credential store the project's tools use (a database client's password file, a registry token) to both the deny rules and `credentials.files`.
 - Adjust the template per project: add the git host if it isn't GitHub (e.g. `dev.azure.com`, `ssh.dev.azure.com`) and any package registry the stack uses to `network.allowedDomains`. `git fetch`, `pull` and `push` run outside the sandbox, so SSH remotes keep working. That rests on one assumption: **the repository's configured remotes are trusted**. To keep it true, the template asks before `git remote add` or `set-url`, before any fetch or pull that names a URL directly, and before every push.
 - **The Xcode exceptions are untested.** The template lets builds write to DerivedData, the simulators and SwiftPM's caches, and runs `xcodebuild` and `xcrun simctl` outside the sandbox. If an iOS build or test fails under the sandbox, adjust those entries and record what worked.
+- **Hiding credential files doesn't stop a logged-in CLI.** If `gh`, `az`, `gcloud`, `heroku` or `docker` is already logged in, running it uses that login without reading the file. The template's ask rules are what cover this: every such CLI that can change something needs the developer's approval. Add an ask rule for any other logged-in CLI the project uses, and keep deploy logins off the machine the agents run on where you can.
+- The network allowlist names exact hosts where it can. GitHub's content hosts are listed one by one (`raw.`, `objects.` and `release-assets.githubusercontent.com`); `codeload.github.com` is covered by `*.github.com`. These are untested: if a package download fails under the sandbox, add the host it needed and record it.
+- For a repository where a leaked secret or a stray write would be serious, run the agents under a separate OS user or in a container that only has that repository and no developer logins. The settings and sandbox are one machine's defences; a separate user is a real boundary.
 - On Linux and WSL the sandbox may ignore file patterns such as `*.pem` in the deny rules; the file tools still honour them. List exact paths where it matters.
 - Keep `.env` files and keys out of the repository (`secrets-management`) and in `.gitignore`, so agents can't read them in a worktree either.
 
@@ -71,6 +74,7 @@ No single layer is enough; together they cover each other's gaps.
 The `security-compliance` agent uses this for an "agent execution environment" review:
 
 - [ ] `.claude/settings.json` denies reading secret files, asks before state-changing commands, and has the sandbox on
+- [ ] Logged-in CLIs that can change anything (cloud, deploy, registry, git host) need approval
 - [ ] The Scope gate runs for every non-implementing agent that worked in a worktree
 - [ ] No agent has more tools than its job needs
 - [ ] Every MCP server, plugin and third-party skill is vetted, pinned and recorded

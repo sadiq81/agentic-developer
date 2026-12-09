@@ -43,14 +43,14 @@ The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json
 
 | Channel | How | Gets |
 | --- | --- | --- |
-| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.5.0` | Exactly that release, until you deliberately change the pinned tag |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.6.0` | Exactly that release, until you deliberately change the pinned tag |
 | Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
 | Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
 
 **Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
 
 ```
-claude plugin marketplace add sadiq81/agentic-developer#v0.5.0 --scope project
+claude plugin marketplace add sadiq81/agentic-developer#v0.6.0 --scope project
 ```
 
 Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.
@@ -137,7 +137,7 @@ python3 scripts/validate-kit.py
 claude plugin validate .
 scripts/test-worktree-scripts.sh
 python3 -m unittest discover -s tests
-shellcheck skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
+shellcheck -x skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
 ```
 
 Changes reach installed copies with the next release (see Releasing). Try them first with `claude --plugin-dir .` in a test project.

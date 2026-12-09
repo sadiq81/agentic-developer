@@ -20,6 +20,13 @@
       "Read(~/.kube/**)",
       "Read(~/.netrc)",
       "Read(~/.git-credentials)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.npmrc)",
+      "Read(~/.pypirc)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gh/**)",
       "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(git push --force:*)",
@@ -32,6 +39,10 @@
       "Bash(swift package update:*)",
       "Bash(heroku:*)",
       "Bash(az:*)",
+      "Bash(gcloud:*)",
+      "Bash(kubectl:*)",
+      "Bash(docker push:*)",
+      "Bash(docker login:*)",
       "Bash(terraform apply:*)",
       "Bash(gh pr merge:*)",
       "Bash(xcrun altool:*)",
@@ -62,7 +73,9 @@
       "allowedDomains": [
         "github.com",
         "*.github.com",
-        "*.githubusercontent.com",
+        "raw.githubusercontent.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
         "registry.npmjs.org",
         "*.npmjs.org",
         "pypi.org",
@@ -90,6 +103,34 @@
         },
         {
           "path": "~/.git-credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gcloud",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.azure",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.docker/config.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.pypirc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gnupg",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gh",
           "mode": "deny"
         }
       ]

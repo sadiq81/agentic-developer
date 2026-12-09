@@ -42,6 +42,11 @@ env_out=$(cd .claude/worktrees/active && "$S/worktree-env.sh")
 check "env prints a port"            'grep -q "^export PORT=3[0-9][0-9][0-9]$" <<<"$env_out"'
 check "env names the database"       'grep -q "^export DB_NAME=wt_active$" <<<"$env_out"'
 check "env refuses a non-worktree"   '! "$S/worktree-env.sh" / 2>/dev/null'
+check "env accepts a local DATABASE_URL" '(cd .claude/worktrees/active && DATABASE_URL=postgres://u:p@localhost:5432/x "$S/worktree-env.sh" >/dev/null)'
+check "env accepts a socket DATABASE_URL" '(cd .claude/worktrees/active && DATABASE_URL=postgresql:///x?host=/tmp "$S/worktree-env.sh" >/dev/null)'
+check "env refuses a remote DATABASE_URL" '(cd .claude/worktrees/active && ! DATABASE_URL=postgres://u:p@prod.example.com:5432/x "$S/worktree-env.sh" 2>/dev/null)'
+check "env accepts an extra local host"  '(cd .claude/worktrees/active && DATABASE_URL=postgres://db/x WT_LOCAL_DB_HOSTS=db "$S/worktree-env.sh" >/dev/null)'
+check "status shows port and database"    'grep -q "worktrees/active .* 3[0-9][0-9][0-9]  wt_active .*active$" <<<"$out"'
 check "env refuses the main checkout" '! "$S/worktree-env.sh" . 2>/dev/null'
 
 check "cleanup refuses the main worktree"  '! "$S/worktree-cleanup.sh" . 2>/dev/null'
