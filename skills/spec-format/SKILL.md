@@ -21,12 +21,12 @@ Keeping the user's own words next to the requirements lets the `product` agent c
 
 ## Template for a task
 
-Use this for low and standard risk. Keep it under one page.
+Use this for normal risk. Keep it under one page.
 
 ```markdown
 # <Task name>
 
-Risk level: low | standard | high
+Risk level: normal | high
 
 ## Goal
 One or two sentences: what changes for the user or the system, and why.
@@ -54,7 +54,7 @@ Use this for high risk, and for any user-facing feature that spans several tasks
 ```markdown
 # <Feature name>
 
-Risk level: standard | high
+Risk level: high
 
 ## User intent
 The developer's request, quoted.

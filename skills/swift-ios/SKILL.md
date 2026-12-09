@@ -39,6 +39,8 @@ Background: the MVVM-CS guides, [Part 1 (UIKit)](https://medium.com/@tommysadiqh
 
 ## Testing
 - XCTest for models, services and ViewModels. Snapshot tests for screens.
+- Reading results: `xcodebuild` prints Swift Testing results (`Test case '…' passed`) and XCTest results (`Test Case '-[Suite test]' passed`) in different formats. Check both, or rely on the exit code and the summary line, before reporting that tests didn't run.
+- `.serialized` only orders the tests inside one suite; separate suites still run in parallel. Put every suite that touches shared state (UserDefaults, files, a shared container) under one `.serialized` parent suite.
 - Preview services with made-up demo data power previews, tests and screenshots.
 
 ## Gotchas

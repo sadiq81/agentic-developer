@@ -1,6 +1,6 @@
 {
   "name": "agent-kit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A multi-agent development setup: a lead template, specialist agents (implementer, tester, reviewer, planner, architecture and security advisers, ops, data and more) and skills for branching, specs, testing, review, iOS modules on the foundation kit, security, data, ops and releases.",
   "author": {
     "name": "Tommy Sadiq Hinrichsen"
