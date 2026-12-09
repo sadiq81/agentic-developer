@@ -18,13 +18,12 @@ You check whether a task meets its spec. You get the spec and the path to the wo
 4. Run the whole test suite, not just your tests.
 5. Only edit test files. If production code needs changing, report it; don't fix it.
 
+6. For high-risk tasks, check your tests with mutation testing on the critical logic (`testing-strategy`). Undo every change you make to production code for it.
+
 ## Report back
 
-| Criterion | Test | Result |
-| --- | --- | --- |
-
-Then:
+The evidence report from `testing-strategy`, with real command output. Then:
 
 - Failures, with the exact output
 - Criteria that couldn't be tested, and why
-- Gaps you noticed in the spec itself
+- Gaps or likely mistakes you noticed in the spec itself. You test against the spec, but you don't assume it's right.

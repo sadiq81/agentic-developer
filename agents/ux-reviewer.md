@@ -15,7 +15,7 @@ Check:
 - The flow and the number of steps
 - Empty, loading and error states
 - Error messages: they say what happened and what to do next
-- Consistency with the platform's guidelines (load `apple-design` or `frontend-design`)
+- Consistency with the platform's guidelines (load `apple-hig-expert` or `frontend-design`)
 - Accessibility, using `accessibility`
 
 Use screenshots or a running build from the `environment` agent where you can.

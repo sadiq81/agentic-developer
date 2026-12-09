@@ -27,9 +27,30 @@ description: Shared engineering conventions for every agent in this repo - princ
 - Small commits, each building and passing tests.
 - One task per PR.
 
+## When skills overlap
+
+Several skills touch the same ground. Precedence:
+
+1. The project's `CLAUDE.md` overrides every skill.
+2. Compliance skills (`minimumskrav-29`, `gdpr`) set minimums that other skills can exceed but not lower.
+3. Otherwise the skill that owns the decision below wins.
+
+| Decision | Owned by | Not by |
+| --- | --- | --- |
+| API conventions (naming, errors, pagination, versioning) | `api-design`; `swift-vapor` for how a Vapor server implements them | `architecture-advisor`, which pressure-tests choices but decides nothing |
+| Which test level proves a criterion, and what a good test is | `testing-strategy` | `e2e-testing`, which covers how to write and run the end-to-end tests that strategy assigns |
+| Threats to a design or feature | `threat-modelling` | `owasp-asvs`, which covers code-level verification requirements |
+| Code style and structure rules | `project-conventions`, plus the stack skill | `refactoring`, which covers how to change structure safely |
+| How an iOS feature module is built (MVVM-CS, navigation, DI) | `ios-module` | `foundation-kit`, which covers the kit's API and how to use it |
+| Swift and Xcode settings, building and testing iOS | `swift-ios` | `ios-module` |
+| TLS and algorithm choices | `crypto-resilience` | `minimumskrav-29` only sets the floor for state systems |
+| What agents may run, reach and send | `agent-security` | |
+
+If two skills still disagree, follow the stricter one and tell the lead, so the conflict gets fixed in the kit.
+
 ## Definition of done
 
 - Meets every acceptance criterion in the spec
-- Builds, and all tests pass
+- Builds, and all tests pass, with the evidence the gates in `CLAUDE.md` ask for
 - Reviewed with no blocking findings
 - Docs updated if behaviour or setup changed

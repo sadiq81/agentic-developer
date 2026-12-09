@@ -11,7 +11,7 @@ Platform: as named in the project's `CLAUDE.md` (Project section).
 1. Build
 2. Lint and format check
 3. Unit and integration tests
-4. Security: secret scan, dependency audit, SAST (`gitleaks`, `osv-scanner`, `semgrep`)
+4. Security: secret scan, dependency audit, SAST (`gitleaks`, `osv-scanner`, `semgrep`; CodeQL on GitHub where the language is supported), image scan (`trivy`) when the project builds containers, and IaC scan (`checkov`) when it has infrastructure code
 5. End-to-end tests on release branches (`*/develop`) and `main` only
 
 ## Gates

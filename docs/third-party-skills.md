@@ -1,6 +1,18 @@
 # Third-party skills
 
-These skills are copied into `skills/` so the plugin always has them. Each was reviewed with `skill-vetting` at the commit below. To update one, vet the new commit, copy it over and update this table.
+These skills are copied into `skills/` so the plugin always has them. Each was reviewed with `skill-vetting` at the commit below.
+
+## Lifecycle
+
+Every third-party skill goes through these steps when it's added, when its source changes, and at least every six months (next review: 2027-06):
+
+1. **Provenance:** the source repository, path and exact commit.
+2. **Licence:** one that allows copying (MIT, Apache-2.0, BSD); the licence file is kept in the skill's folder.
+3. **Security:** `skill-vetting`: what it instructs, what its scripts run, what they reach.
+4. **Quality:** it does what its description says, and doesn't contradict our own skills (see "When skills overlap" in `project-conventions`).
+5. **Compatibility:** `scripts/validate-kit.py` passes, and the skill loads with the plugin.
+6. **Version tracking:** the commit in the table below; updates copy a new commit over and go through these steps again.
+7. **Reassessment:** at the review date, check the source for changes and security issues, and remove skills nobody uses.
 
 | Skill | Source | Commit | Licence | Vetted | Verdict | Used by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -9,7 +21,7 @@ These skills are copied into `skills/` so the plugin always has them. Each was r
 | humanizer | [blader/humanizer](https://github.com/blader/humanizer) | `a32f244` | MIT | 2026-12-08 | install | docs-writer, release-notes |
 | frontend-design | [anthropics/skills](https://github.com/anthropics/skills) `skills/frontend-design` | `c82f95b` | Apache-2.0 | 2026-12-08 | install | reviewer, ux-reviewer (web) |
 | skill-creator | [anthropics/skills](https://github.com/anthropics/skills) `skills/skill-creator` | `c82f95b` | Apache-2.0 | 2026-12-08 | install | lead |
-| apple-design | not chosen yet | - | - | - | - | reviewer, ux-reviewer, implementer (iOS) |
+| apple-hig-expert | [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) `product-team/apple-hig-expert/skills/apple-hig-expert` | `40b19f3` | MIT | 2026-12-08 | install | ux-reviewer, reviewer, implementer (iOS) |
 
 ## Vetting notes
 
@@ -17,3 +29,4 @@ These skills are copied into `skills/` so the plugin always has them. Each was r
 - **humanizer:** instructions only. Dropped the README, changelog and other agents' manifests; kept `SKILL.md` and the licence.
 - **frontend-design:** instructions only.
 - **skill-creator:** its scripts start nested `claude -p` runs (they cost usage), stop whatever process listens on the review server's port (`lsof` + `SIGTERM`), open a browser, and the HTML report loads Google Fonts. No secrets read, nothing sent elsewhere. Run its scripts only when the developer asks for evals.
+- **apple-hig-expert:** instructions, references and an audit template. `scripts/hig_checker.py` only reads the JSON file it's given and computes contrast and tap-target checks; no network, no writes. The skill tells agents to check claims against Apple's live HIG pages.
