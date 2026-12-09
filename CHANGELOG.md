@@ -2,6 +2,11 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.3.0
+
+- The lead keeps its state in `.claude/lead-status.md` (tasks, worktrees, evidence, decisions, next step), updates it at every step, and resumes from it instead of from memory.
+- README: what "opinionated" means for the kit, the domains it covers today and how more are added, and a quick start with the minimum to begin.
+
 ## 0.2.0
 
 **Workflow**

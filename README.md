@@ -2,6 +2,30 @@
 
 A Claude plugin with agents and skills for multi-agent software development. The skills carry working defaults; what differs per project (commands, CI, secret store, contacts) lives in the Project section of each project's `CLAUDE.md`. The repository is both the plugin and its own marketplace. Releases are versioned: installed copies change only when a new version is released.
 
+## Opinionated by design
+
+Each skill picks one way of doing things and says so: one architecture, one branching model, one test approach, one set of tools. An agent that follows a clear rule does better than one weighing options, so the skills don't offer menus. A project can still override a default in its `CLAUDE.md`.
+
+The domains covered today:
+
+| Domain | Skills |
+| --- | --- |
+| Native iOS apps (SwiftUI, MVVM-CS) | `swift-ios`, `ios-module`, `foundation-kit`, `app-store-release`, `apple-hig-expert` |
+| Swift servers (Vapor) on Heroku | `swift-vapor`, `heroku` |
+| Danish public-sector compliance | `minimumskrav-29`, `gdpr` |
+| Any stack: workflow, testing, security, data, operations | the rest |
+
+More domains will be added the same way: one opinionated stack skill each, written from real projects, starting from `stack-template`. Until a stack has its own skill, the general skills still apply, and the project's `CLAUDE.md` names the stack's commands.
+
+## Quick start
+
+You don't need the whole kit on day one.
+
+1. Install the plugin (below).
+2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Leave the rest for later.
+3. Give the lead a small task and say it's **low risk**. It runs the implementer in a worktree, then the reviewer, and merges once the build and tests pass and the review has no blocking findings.
+4. Move up to standard and high risk as you need them. Gates, metrics, pinned versions and the other Project fields can come later.
+
 ## Install
 
 **claude.ai, the Claude desktop app and Cowork:** Customize → Plugins → Add → Add marketplace → `sadiq81/agentic-developer`, then install **agent-kit**. The plugin is saved to your account, so it is also available in Claude Code when you sign in with the same account.
@@ -19,14 +43,14 @@ The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json
 
 | Channel | How | Gets |
 | --- | --- | --- |
-| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.2.0` | Exactly that release, until you add a newer tag |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.3.0` | Exactly that release, until you add a newer tag |
 | Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
 | Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
 
 **Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
 
 ```
-claude plugin marketplace add sadiq81/agentic-developer#v0.2.0 --scope project
+claude plugin marketplace add sadiq81/agentic-developer#v0.3.0 --scope project
 ```
 
 Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.

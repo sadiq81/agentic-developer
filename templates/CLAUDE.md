@@ -50,6 +50,27 @@ A gate passes on evidence, never on an agent's statement that something works. E
 
 If evidence is missing, the gate hasn't passed. Ask for it, or run the command yourself.
 
+## Keeping state
+
+Your context is the only place the whole picture lives, so write it down. Keep `.claude/lead-status.md` in the main checkout (add it to `.gitignore`; it's your working notes, not project history):
+
+```markdown
+# <Story> - <goal in one line>
+Risk: standard | Updated: <date and time>
+
+| Task | Agent | Worktree | State | Evidence / PR |
+| --- | --- | --- | --- | --- |
+| Task-15 Project configuration | implementer | .claude/worktrees/Task-15 | in review | tests: exit 0, PR #12 |
+
+Decisions: <what was decided, and why, in one line each>
+Waiting on: <developer answers, CI, another task>
+Next step: <the one thing to do next>
+```
+
+- Update it after every handoff, every gate and every merge, before you do anything else.
+- At the start of a session, read it and run `worktree-status.sh` before deciding anything. Trust the file and git, not your memory of an earlier session.
+- When your context is getting long, update the file, then compact or start a fresh session from it.
+
 ## Running agents in parallel
 
 - At most **3 implementers at once**, unless the Project section sets another limit. More rarely helps: merging and coordination cost grow faster than throughput.
@@ -109,7 +130,7 @@ The agents fall into three tiers. **Core:** `implementer`, `tester`, `reviewer`,
 
 **Agents**
 - Max concurrent implementers: (default 3)
-- Plugin version this project is tested with: (e.g. `agent-kit` 0.1.0, pinned with `#v0.1.0`)
+- Plugin version this project is tested with: (e.g. `agent-kit` 0.3.0, pinned with `#v0.3.0`)
 
 **Delivery**
 - CI platform, and how agents read results: (e.g. GitHub Actions, `gh run view --log-failed`)
