@@ -6,7 +6,7 @@ description: Crypto inventory, crypto agility and post-quantum readiness. Use wh
 # Crypto resilience
 
 ## 1. Inventory
-Keep `docs/security/crypto-inventory.md`:
+Keep `docs/security/crypto-inventory.md` (the implementer updates it with the change; the `security-compliance` agent, which writes nothing, proposes rows in its report):
 
 | Where | Purpose | Algorithm / key size | Library + version | Keys stored in | Data lifetime |
 | --- | --- | --- | --- | --- | --- |

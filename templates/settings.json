@@ -1,8 +1,8 @@
 {
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
       "Read(./**/*.p12)",
       "Read(./**/*.p8)",
       "Read(./**/*.pem)",
@@ -67,6 +67,10 @@
         "~/Library/Developer/CoreSimulator",
         "~/Library/Caches/org.swift.swiftpm",
         "~/Library/org.swift.swiftpm"
+      ],
+      "denyRead": [
+        "./**/.env",
+        "./**/.env.*"
       ]
     },
     "network": {

@@ -6,6 +6,10 @@ Usage: worktree-scope.py <worktree> --role <agent> [--since <commit>]
   --since   the commit the worktree was at when the agent started (default: HEAD, so only
             uncommitted and untracked changes are checked)
 
+It also checks that the main checkout has no uncommitted changes, for every agent: kit agents work only
+in their worktree, so a change in the main checkout means one of them wrote there (or someone else did,
+and the lead should find out who before merging).
+
 Exit code 0 when every change is allowed, 1 when any isn't, 2 on bad input.
 The lead records HEAD before handing a worktree to an agent, and runs this when the agent returns.
 """
@@ -20,6 +24,19 @@ import path_policy  # noqa: E402
 
 def git(worktree, *args):
     return subprocess.run(["git", "-C", worktree, *args], capture_output=True, text=True, check=True).stdout
+
+
+def main_checkout_changes(root):
+    """Uncommitted changes in the main checkout, other than the linked worktrees inside it."""
+    listing = git(root, "worktree", "list", "--porcelain").splitlines()
+    paths = [line[len("worktree "):] for line in listing if line.startswith("worktree ")]
+    main, linked = paths[0], paths[1:]
+    if Path(main).resolve() == Path(root).resolve():
+        return []  # checking the main checkout itself: its changes are the ones under review
+    inside = [Path(p).resolve().relative_to(Path(main).resolve()).as_posix() + "/" for p in linked
+              if Path(main).resolve() in Path(p).resolve().parents]
+    status = git(main, "status", "-z", "--porcelain", "--no-renames", "--untracked-files=all").split("\0")
+    return sorted(e[3:] for e in status if len(e) > 3 and not e[3:].startswith(tuple(inside)))
 
 
 def main():
@@ -43,6 +60,16 @@ def main():
         print(f"worktree-scope: {exc.stderr.strip() or exc}", file=sys.stderr)
         return 2
     changed.discard("")
+    try:
+        in_main = main_checkout_changes(root)
+    except subprocess.CalledProcessError as exc:
+        print(f"worktree-scope: {exc.stderr.strip() or exc}", file=sys.stderr)
+        return 2
+    if in_main:
+        print("worktree-scope: the main checkout has uncommitted changes; agents work only in their worktree:")
+        for rel in in_main:
+            print(f"  {rel}")
+        return 1
 
     role = path_policy.role_of(args.role)
     if role is None:

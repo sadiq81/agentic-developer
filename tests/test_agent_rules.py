@@ -91,6 +91,21 @@ class HookTests(unittest.TestCase):
             self.assertEqual(self.run_hook("agent-kit:implementer", src, d), "allow")
             self.assertEqual(self.run_hook(None, src, d), "allow")  # the lead
 
+    def test_kit_agents_write_only_in_worktrees(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            git(d, "init", "-q")
+            wt = Path(d) / ".claude" / "worktrees" / "Task-1"
+            wt.mkdir(parents=True)
+            (wt / ".git").write_text("gitdir: elsewhere\n")
+            for agent in ["agent-kit:implementer", "integrator", "agent-kit:data", "devops", "maintenance",
+                          "agent-kit:tester", "agent-kit:docs-writer"]:
+                main_file = "AppTests/ATests.swift" if "tester" in agent else "README.md"
+                self.assertEqual(self.run_hook(agent, str(Path(d) / main_file), d), "deny", agent)
+            self.assertEqual(self.run_hook("agent-kit:implementer", str(wt / "Sources" / "A.swift"), d), "allow")
+            self.assertEqual(self.run_hook("agent-kit:implementer", f"{outside}/scratch.txt", d), "allow")
+            self.assertEqual(self.run_hook("Explore", str(Path(d) / "README.md"), d), "allow")  # not a kit agent
+            self.assertEqual(self.run_hook(None, str(Path(d) / "README.md"), d), "allow")  # the lead
+
     def worktree(self, d):
         git(d, "init", "-q")
         wt = Path(d) / "repo"
@@ -248,6 +263,23 @@ class ScopeTests(unittest.TestCase):
             (Path(d) / "agents" / "\u00e6\u00f8\u00e5.md").write_text("x")
             out = subprocess.run(scope, capture_output=True, text=True)
             self.assertIn("agents/\u00e6\u00f8\u00e5.md", out.stdout)
+
+    def test_changes_in_the_main_checkout_are_caught(self):
+        with tempfile.TemporaryDirectory() as d:
+            git(d, "init", "-q", "-b", "main")
+            (Path(d) / "a.txt").write_text("a")
+            git(d, "add", ".")
+            git(d, "commit", "-qm", "init")
+            git(d, "worktree", "add", "-q", "-b", "t1", ".claude/worktrees/t1")
+            wt = str(Path(d) / ".claude" / "worktrees" / "t1")
+            for role in ["implementer", "tester"]:
+                out = subprocess.run([sys.executable, str(SCRIPTS / "worktree-scope.py"), wt, "--role", role], capture_output=True, text=True)
+                self.assertEqual(out.returncode, 0, (role, out.stdout))  # the worktree inside isn't a change
+            (Path(d) / "a.txt").write_text("changed in the main checkout")
+            for role in ["implementer", "tester"]:
+                out = subprocess.run([sys.executable, str(SCRIPTS / "worktree-scope.py"), wt, "--role", role], capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1, (role, out.stdout))
+                self.assertIn("a.txt", out.stdout)
 
 if __name__ == "__main__":
     unittest.main()

@@ -66,4 +66,4 @@ Owner says who usually has to meet it: **app** (what we build and run), **ops** 
 
 ## Review
 
-Build the matrix for a system in `docs/security/minimumskrav-matrix.md`: the table above plus columns for **Applies to this system?**, **Status**, **Evidence** and the confirmed owner. Many requirements concern operations rather than application code: mark those "ops" or "org", and confirm them with the operator instead of guessing.
+Build the matrix for a system in `docs/security/minimumskrav-matrix.md` (the `security-compliance` agent drafts it in its report, since it writes nothing; the `docs-writer` saves it): the table above plus columns for **Applies to this system?**, **Status**, **Evidence** and the confirmed owner. Many requirements concern operations rather than application code: mark those "ops" or "org", and confirm them with the operator instead of guessing.

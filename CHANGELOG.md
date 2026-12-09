@@ -4,7 +4,7 @@ The kit follows semantic versioning. Installed copies update when `version` in `
 
 ## 0.6.0
 
-From a second external review of 0.5.0 (ChatGPT): wider credential protection, harder reviews, structured handovers and reproducible evidence.
+From two external reviews of 0.5.0 (ChatGPT and Gemini): wider credential protection, harder reviews, structured handovers and reproducible evidence.
 
 **Security**
 - More credential stores blocked, for the file tools and inside the sandbox: Google Cloud, Azure, the GitHub CLI, GnuPG, Docker's registry logins, `.npmrc` and `.pypirc`. `gcloud`, `kubectl`, `docker push` and `docker login` ask first.
@@ -26,6 +26,12 @@ From a second external review of 0.5.0 (ChatGPT): wider credential protection, h
 - `worktree-env.sh` refuses a `DATABASE_URL` that points anywhere but this machine (extra local hosts in `WT_LOCAL_DB_HOSTS`).
 - `worktree-status.sh` shows each worktree's port and database name.
 - `worktree-scope.py` reads git's raw output (`-z`), so unusual file names are checked as they are. New tests for mode changes, a file replaced by a symlink, case-only renames and unusual names. The shared port and database helpers moved to `worktree-lib.sh`.
+
+**From Gemini's review of 0.5.0**
+- Every kit agent, the implementer included, writes only inside a linked worktree: the write hook blocks writes in the main checkout, and the Scope gate (now run for every kit agent, the implementer too) fails if the main checkout has uncommitted changes. Agents from outside the kit and the lead are unaffected.
+- `.env` files are denied at any depth (`./**/.env`, `./**/.env.*`), for the file tools and for shell commands through `sandbox.filesystem.denyRead`.
+- The `security-compliance` agent no longer has to edit the compliance matrix and registers it can't write: it returns the changed rows in its report and the docs writer applies them.
+- `agent-security` explains that excluded commands (`xcodebuild`, git's network commands) run the project's build phases, package plugins and git hooks with full access. A change to any of those makes a task high risk.
 
 **Third-party skills**
 - A security advisory touching a vendored skill's source triggers a re-vet straight away; updates are vetted from the diff against the last vetted commit.

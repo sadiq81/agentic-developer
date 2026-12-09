@@ -4,7 +4,9 @@
 Inside a subagent, Claude Code passes the agent's name as agent_type. This hook blocks file changes
 the agent's role doesn't allow (see skills/worktree-workflow/scripts/path_policy.py): read-only
 agents change nothing, the tester and debugger change only tests, the docs writer only docs, the
-architecture advisor only ADRs. The lead and the other agents are unrestricted.
+architecture advisor only ADRs. Every kit agent, these and the unrestricted ones (implementer,
+integrator, devops, data, maintenance), writes only inside a linked worktree, never in the main
+checkout. The lead and agents from outside the kit are unrestricted.
 
 It fails closed: when the input can't be read, the policy can't be loaded, a subagent has an id but
 no usable name, or a restricted agent's path can't be resolved inside its repository, it blocks
@@ -50,8 +52,8 @@ except Exception as exc:
 
 try:
     role = path_policy.role_of(agent_type)
-    if role is None:
-        sys.exit(0)  # an unrestricted agent
+    if role is None and not path_policy.is_kit_agent(agent_type):
+        sys.exit(0)  # an agent from outside the kit: unrestricted
 
     tool_input = event.get("tool_input")
     if not isinstance(tool_input, dict):
@@ -62,9 +64,16 @@ try:
 
     rel, repo = path_policy.repo_relative(file_path, event.get("cwd") or os.getcwd())
     if rel is None:
+        if role is None:
+            sys.exit(0)  # an unrestricted kit agent writing outside any repository, e.g. scratch files
         block(f"{agent_type} may only change files inside its repository, not {file_path}")
 
-    reason = path_policy.check(role, rel, repo)
+    if path_policy.is_main_checkout(repo):
+        reason = path_policy.MAIN_CHECKOUT
+    elif role is None:
+        reason = None
+    else:
+        reason = path_policy.check(role, rel, repo)
 except SystemExit:
     raise
 except Exception as exc:

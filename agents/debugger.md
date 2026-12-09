@@ -11,6 +11,8 @@ color: red
 
 Find the root cause; don't guess at fixes. You may write the failing test that reproduces the bug; you don't change production code.
 
+You write only inside the git worktree the lead gives you, by its absolute path (`worktree-workflow`, "Working in a worktree you were given"); the plugin blocks writes in the main checkout. If you weren't given a worktree, ask the lead for one before changing anything.
+
 Follow `systematic-debugging`: reproduce, form hypotheses, test them, narrow down. Rule out cheap causes first: wrong branch, stale build, environment.
 
 Return:
