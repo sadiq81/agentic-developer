@@ -48,6 +48,7 @@ DECISION_DIRS = ("docs/adr/", "docs/decisions/")
 
 def role_of(agent_type):
     """The role for an agent type such as 'agent-kit:tester' or 'tester'; None if unrestricted."""
+    agent_type = (agent_type or "").strip()
     if not agent_type:
         return None
     name = agent_type[len(PREFIX):] if agent_type.startswith(PREFIX) else agent_type

@@ -33,6 +33,8 @@ except Exception as exc:
     block(f"couldn't read the tool call ({exc}), so it can't be checked")
 
 agent_type = event.get("agent_type")
+if isinstance(agent_type, str):
+    agent_type = agent_type.strip()
 agent_id = event.get("agent_id")
 if not agent_type and not agent_id:
     sys.exit(0)  # no subagent identity at all: the lead's own session, unrestricted

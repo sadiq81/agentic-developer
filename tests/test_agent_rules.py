@@ -132,8 +132,11 @@ class HookTests(unittest.TestCase):
             wt = self.worktree(d)
             event = {"agent_id": "a1b2", "cwd": str(wt), "tool_input": {"file_path": str(wt / "agents" / "reviewer.md")}}
             self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "block")
-            event["agent_type"] = ""
-            self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "block")
+            for blank in ["", "   ", "\t"]:
+                event["agent_type"] = blank
+                self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "block", repr(blank))
+            event["agent_type"] = " agent-kit:docs-writer "  # padded name: still the docs writer
+            self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "deny")
             event["agent_type"] = "agent-kit:implementer"
             self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "allow")
 
