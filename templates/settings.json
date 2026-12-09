@@ -5,8 +5,21 @@
       "Read(./.env.*)",
       "Read(./**/*.p12)",
       "Read(./**/*.p8)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.pfx)",
+      "Read(./**/*.jks)",
       "Read(./**/*.key)",
+      "Read(./**/*.keystore)",
       "Read(./**/*.mobileprovision)",
+      "Read(./**/*.tfstate)",
+      "Read(./**/*.tfstate.*)",
+      "Read(./**/id_rsa)",
+      "Read(./**/id_ed25519)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
       "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(git push --force:*)",
@@ -20,7 +33,48 @@
       "Bash(heroku:*)",
       "Bash(az:*)",
       "Bash(terraform apply:*)",
-      "Bash(gh pr merge:*)"
+      "Bash(gh pr merge:*)",
+      "Bash(xcrun altool:*)",
+      "Bash(fastlane:*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/Developer/Xcode/DerivedData",
+        "~/Library/Developer/CoreSimulator",
+        "~/Library/Caches/org.swift.swiftpm",
+        "~/Library/org.swift.swiftpm"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "*.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "swiftpackageindex.com"
+      ]
+    },
+    "credentials": {
+      "files": [
+        { "path": "~/.ssh", "mode": "deny" },
+        { "path": "~/.aws/credentials", "mode": "deny" },
+        { "path": "~/.kube/config", "mode": "deny" },
+        { "path": "~/.netrc", "mode": "deny" },
+        { "path": "~/.git-credentials", "mode": "deny" }
+      ]
+    },
+    "excludedCommands": [
+      "git fetch *",
+      "git pull *",
+      "git push *",
+      "xcodebuild *",
+      "xcrun simctl *"
     ]
   }
 }

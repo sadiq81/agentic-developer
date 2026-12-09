@@ -12,18 +12,22 @@ The kit describes how agents should work. The metrics show how well they do, so 
 When a task merges, the lead adds one row to `docs/agent-metrics.csv`:
 
 ```csv
-date,task,risk,agents,iterations,blocking_review_findings,tester_failures,human_interventions,tokens,minutes,escaped_defects
-2026-12-08,Task-15-Project-configuration,standard,implementer|tester|reviewer,2,1,0,1,184000,38,0
+date,task,risk,agents,iterations,retries,blocking_review_findings,tester_failures,merge_conflicts,human_interventions,tokens,minutes,escaped_defects
+2026-12-08,Task-15-Project-configuration,standard,implementer|tester|reviewer,2,0,1,0,1,1,184000,38,0
 ```
 
 | Column | Meaning |
 | --- | --- |
 | `iterations` | Rounds the implementer needed: 1 if the first version passed every gate |
+| `retries` | Agent runs that stopped, timed out or failed and had to be started again |
 | `blocking_review_findings` | Blocking findings from the reviewer and the security agent |
 | `tester_failures` | Acceptance criteria the tester found unmet |
+| `merge_conflicts` | Conflicts when merging this task's branch into its parent |
 | `human_interventions` | Times the developer had to step in beyond approving a plan or reviewing a story PR |
 | `tokens` | Sum of the token counts Claude Code reports when each agent run finishes |
-| `minutes` | From spec to merge |
+| `minutes` | From spec to merge, from the timestamps of the spec commit and the merge commit |
+
+Take `tokens` and `minutes` from what Claude Code and git record, never from an agent's own estimate. Leave a value empty rather than guess it.
 | `escaped_defects` | Bugs found after merge that this task caused. Starts at 0; update the row when one is traced back |
 
 ## 2. Retrospective
@@ -34,6 +38,7 @@ After an experiment, a story, or every ten tasks:
    - reviewer rejection rate (tasks with at least one blocking finding)
    - escaped defects per task, by risk level, and which gate should have caught each
    - share of tasks with no human intervention
+   - retries per task, and merge conflicts per parallel task (is running in parallel paying off?)
    - tokens and minutes per task, by risk level
    - for high-risk tasks, how many mutations survived the tests
 2. **List** what went wrong, and what went better than expected.

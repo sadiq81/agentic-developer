@@ -48,14 +48,30 @@ Write the policy into the project's `.claude/settings.json`, so it doesn't rely 
 
 - Give each agent only the tools it needs (`tools` and `disallowedTools` in its definition), and a `maxTurns` limit so a stuck agent stops.
 - **Bash is not read-only.** An agent without `Write` or `Edit` but with `Bash` can still change files through the shell. For the reviewer, security and UX agents, "read-only" is a rule they follow; the settings' deny and ask rules and the sandbox are what actually stop them.
-- Turn on Claude Code's sandbox where available, so commands can only write inside the project and reach allowed hosts.
+- Keep the sandbox on (`templates/settings.json` has it on). Shell commands and the programs they start can then only write inside the project and a few build folders, and only reach the hosts on the allowlist, so a Python or Node script can't send data elsewhere the way `curl` could. Credentials in `~/.ssh`, `~/.aws`, `~/.kube`, `~/.netrc` and `~/.git-credentials` are hidden from sandboxed commands.
+- Adjust the template per project: add the git host if it isn't GitHub (e.g. `dev.azure.com`, `ssh.dev.azure.com`) and any package registry the stack uses to `network.allowedDomains`. `git fetch`, `pull` and `push` run outside the sandbox, so SSH remotes keep working; pushes still ask first.
+- **The Xcode exceptions are untested.** The template lets builds write to DerivedData, the simulators and SwiftPM's caches, and runs `xcodebuild` and `xcrun simctl` outside the sandbox. If an iOS build or test fails under the sandbox, adjust those entries and record what worked.
+- On Linux and WSL the sandbox may ignore file patterns such as `*.pem` in the deny rules; the file tools still honour them. List exact paths where it matters.
 - Keep `.env` files and keys out of the repository (`secrets-management`) and in `.gitignore`, so agents can't read them in a worktree either.
+
+## What enforces what
+
+| Layer | Stops | Doesn't stop |
+| --- | --- | --- |
+| Agent `tools` | An agent using tools it wasn't given | Anything done through Bash |
+| The plugin's write hook | File edits outside an agent's role: reviewers write nothing, tester and debugger only tests, docs writer only docs, the advisor only ADRs | Changes made through Bash |
+| `worktree-scope.py` (the lead's Scope gate) | Merging work where an agent changed files outside its role, however it did it | Nothing during the run; it checks afterwards |
+| Permission rules in `.claude/settings.json` | Reading secret files with the file tools; listed commands without approval | Programs that read files or reach the network themselves |
+| The sandbox | Shell commands and the programs they start writing outside the project, or reaching hosts not on the allowlist | Reads, unless paths are denied; commands listed in `excludedCommands` |
+
+No single layer is enough; together they cover each other's gaps.
 
 ## Review checklist
 
 The `security-compliance` agent uses this for an "agent execution environment" review:
 
-- [ ] `.claude/settings.json` denies reading secret files and asks before state-changing commands
+- [ ] `.claude/settings.json` denies reading secret files, asks before state-changing commands, and has the sandbox on
+- [ ] The Scope gate runs for every non-implementing agent that worked in a worktree
 - [ ] No agent has more tools than its job needs
 - [ ] Every MCP server, plugin and third-party skill is vetted, pinned and recorded
 - [ ] No credentials in `CLAUDE.md`, specs, agent definitions or skills

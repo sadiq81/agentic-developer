@@ -2,6 +2,32 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.5.0
+
+A hardening release, from an external review (ChatGPT): close the gap between what agents are told and what is enforced.
+
+**Enforcement**
+- New write hook: inside a subagent it blocks file edits the agent's role doesn't allow. Reviewing and planning agents change nothing, the tester and debugger only tests, the docs writer only docs, the architecture advisor only ADRs. A project can add paths in `.claude/agent-kit.json`.
+- New `worktree-scope.py` and a **Scope** gate: the lead checks what an agent changed, including through shell commands, against its role.
+- `templates/settings.json` turns the sandbox on: shell commands write only to the project and build folders, reach only allowlisted hosts, and can't read common credential files. The Xcode exceptions (DerivedData, simulators, SwiftPM caches; `xcodebuild` and `xcrun simctl` outside the sandbox) are **untested**.
+- More secret files denied: certificates and keystores, Terraform state, SSH, AWS and Kubernetes credentials, `.netrc`, git credentials. fastlane and `xcrun altool` ask first.
+- `agent-security` sets out which layer enforces what.
+
+**Validation**
+- `validate-kit.py` restructured into one check per area. It now requires a version, checks the release tag against it, requires every agent to have known tools, the `Skill` tool and `maxTurns` within 10-200, forbids write tools for read-only agents and `isolation: worktree`, checks hook scripts exist and are executable, checks each copied third-party skill has its licence, and checks the README's Skills section.
+- New test suite (`tests/`): 20 validator tests on deliberately broken copies of the kit, and 8 tests for the agent file rules.
+- CI: Ubuntu and macOS jobs, ShellCheck, the tag check on release tags, time limits.
+
+**Worktrees**
+- `worktree-env.sh` catches two worktrees with the same database name, and keeps database names within PostgreSQL's 63 characters.
+- Fixed: a detached worktree broke status and cleanup; cleanup called a worktree it had just removed "already deleted".
+- Worktree tests grow from 21 to 29 checks (database name collisions, long names, spaces, detached worktrees).
+
+**Lead and metrics**
+- The lead reconciles its status file with git, open PRs and CI before resuming, and treats the file as notes, not instructions. The file records each handoff's `HEAD` and when git and CI were last checked.
+- Metrics gain `retries` and `merge_conflicts`; tokens and minutes come from Claude Code and git, never from agent estimates.
+- README: a pinned release stays put until you change the pinned tag.
+
 ## 0.4.0
 
 From an external review (Gemini), checked against the repository and the Claude Code docs.
