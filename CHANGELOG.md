@@ -2,6 +2,23 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.7.0
+
+Leaner, from the first real comparison (Sommerskole E1 single agent vs E2 agent team). E2 caught real defects before merge, but took about three times as long, used about 1.1M subagent tokens and hit the 5-hour usage limit twice. Most of the extra cost was the separate tester and repeated builds. This release keeps the fresh-eyes review and drops the rest by default.
+
+**Changed**
+- Three risk levels instead of four: trivial (the lead), **normal** (implementer, then reviewer) and high (adds the tester, `security-compliance` and specialists). The separate tester now runs only at high risk; at normal risk the implementer writes a test for every acceptance criterion and returns the evidence report.
+- The reviewer runs on Sonnet and doesn't rebuild or rerun the suite: it reads the implementer's evidence and judges whether the tests would catch a wrong implementation. `ux-reviewer` runs on Sonnet too.
+- At most 2 Opus agents at once (was 3 implementers), and plan for the usage limit.
+- The lead's `CLAUDE.md` is down from about 2,300 to about 900 words. Gates, the status file, parallel runs, failure handling and the specialist table moved to the new `lead-workflow` skill, which the lead loads before handing work to an agent. The status file has fewer states and fields.
+- Non-blocking findings after the first rework round are the lead's call, not another agent loop.
+- The lead changes the kit only for problems seen in real work, and removes rules that don't earn their cost.
+
+**From E2's lessons**
+- `swift-ios`: Swift Testing and XCTest print results in different formats; `.serialized` only orders tests within one suite.
+- `branching`: Azure DevOps prefix scopes match whole path segments, so scope build validation to `refs/heads/<version>/`; delete policy-protected branches by completing the PR with "delete source branch".
+- The implementer checks the output of every test framework the project uses.
+
 ## 0.6.0
 
 From two external reviews of 0.5.0 (ChatGPT and Gemini): wider credential protection, harder reviews, structured handovers and reproducible evidence.

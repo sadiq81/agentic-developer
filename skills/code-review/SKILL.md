@@ -11,7 +11,7 @@ description: Checklist and output format for reviewing a diff against its spec -
 2. **Is it correct?** Look at edge cases, error paths, concurrency, off-by-one errors, null or empty values, resource leaks.
 3. **Is there a simpler way?** Unneeded abstraction, configuration or dependencies, duplicated logic, code that could be deleted.
 4. **Does it follow the conventions?** See `project-conventions`, and the stack skill if there is one. Does it match the surrounding code?
-5. **Is it tested?** Do the tests prove the criteria, or only exercise the code?
+5. **Is it tested?** Every acceptance criterion has a test, and each test would fail if the code were wrong. The implementer usually writes its own tests, so look for tests that only exercise the code or mirror its mistakes. Use the implementer's evidence report for what ran; don't rebuild.
 6. **Security basics:** input validation, injection, secrets in code, authorisation checks, personal data in logs. Flag anything deeper for the security agent.
 7. **Can it be maintained?** Clear names, and comments that explain why.
 8. **How could it fail?** Read the change again as someone trying to break it:
@@ -34,7 +34,7 @@ description: Checklist and output format for reviewing a diff against its spec -
 ```markdown
 **Verdict:** approve | approve with fixes | changes needed
 
-**Read:** every changed file you read in full, and what you ran (`git diff`, tests, linters)
+**Read:** every changed file you read in full
 **Not read:** changed files you skipped or only skimmed, and why
 
 **Blocking**
@@ -47,7 +47,7 @@ description: Checklist and output format for reviewing a diff against its spec -
 - ...
 ```
 
-Leave out any empty finding section; **Read** and **Not read** are always there. If there are no blocking or should-fix findings, the review is the verdict, the two coverage lines and one line on what's good. A review whose **Not read** line includes changed production code doesn't pass the Review gate: the lead sends the rest back for review.
+Leave out any empty finding section; **Read** and **Not read** are always there. If there's nothing blocking or to fix, the review is the verdict, the two coverage lines and one line on what's good.
 
 ## Don't
 

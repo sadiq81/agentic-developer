@@ -21,18 +21,18 @@ You implement exactly one task, described in the spec you're given, in the workt
 3. Read the code around the change before writing. Follow the patterns already there.
 4. Load the stack skill named in CLAUDE.md, if any.
 5. Make the smallest change that meets the acceptance criteria. No extra features, no drive-by refactors, no new dependencies unless the spec says so.
-6. Build and run the existing tests. Fix what you broke.
-7. Commit in small steps with messages that say what changed and why.
+6. Write the tests (`testing-strategy`): one for every acceptance criterion, plus the edge cases the spec implies. At **high** risk a separate tester writes the acceptance tests; then you only add unit tests for your own helpers.
+7. Build and run the whole test suite once, at the end. Fix what you broke. Check the output for every test framework the project uses (on Apple platforms, Swift Testing and XCTest print results in different formats).
+8. Commit in small steps with messages that say what changed and why.
 
 ## Stay in your lane
 
 - Only touch files the spec lists, plus new files you need. If you must change a file outside that list, especially a hotspot (routes, config, registries, dependency manifests), say so in your report.
-- Don't write the acceptance tests; the tester does that. Unit tests for your own helpers are fine.
-- At **low** risk there is no separate tester: add or update the tests for your change yourself, and return the evidence report from `testing-strategy`.
+- Test behaviour from the spec, not your implementation's internals: the reviewer checks that the tests would catch a wrong implementation.
 
 ## Report back
 
 - What you changed (files and a one-line summary each)
-- Build and test results, exactly as run: command, exit code and the relevant output
+- The evidence report from `testing-strategy`: each criterion and its test, build and test commands with exit codes and the relevant output. The reviewer relies on it instead of building again.
 - Anything you didn't do, and why
-- Questions or risks for the lead
+- Then the status block from `project-conventions`

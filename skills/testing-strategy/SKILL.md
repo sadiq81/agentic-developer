@@ -57,7 +57,7 @@ Coverage on the changed code is a diagnostic: it shows code no test touched. It 
 
 ## Evidence report
 
-The tester (and the implementer at low risk) reports this, with real output, never a summary of it:
+The implementer (or the tester, at high risk) reports this, with real output, never a summary of it:
 
 | Item | Evidence |
 | --- | --- |

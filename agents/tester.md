@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Writes and runs tests for a task against its spec's acceptance criteria, without seeing the implementer's reasoning. Use after an implementer finishes a task.
+description: Writes and runs the acceptance tests for a high-risk task against its spec, without seeing the implementer's reasoning. Use at high risk after the implementer finishes; at normal risk the implementer writes its own tests.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 maxTurns: 60
 skills:
