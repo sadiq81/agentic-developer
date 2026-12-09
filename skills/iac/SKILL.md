@@ -11,6 +11,7 @@ Tool: Terraform, unless the project's `CLAUDE.md` (Project section) names anothe
 - Structure: `infra/modules/`, `infra/envs/<env>/`, with remote state per environment.
 - Remote state, with locking and encryption.
 - Always plan before apply, and put the plan output in the PR.
+- Scan with `checkov -d infra/` in CI; a failed check blocks the merge unless the PR documents why it is accepted.
 - Apply: dev automatically after merge; production only with the developer's approval.
 - Tag every resource: owner, environment, system.
 - Least-privilege IAM. No wildcard permissions without a written reason.

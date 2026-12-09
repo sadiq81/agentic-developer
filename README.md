@@ -1,6 +1,6 @@
 # Agent kit
 
-A Claude plugin with agents and skills for multi-agent software development. The skills carry working defaults; what differs per project (commands, CI, secret store, contacts) lives in the Project section of each project's `CLAUDE.md`. The repository is both the plugin and its own marketplace, so a push to `main` is how the kit is updated everywhere.
+A Claude plugin with agents and skills for multi-agent software development. The skills carry working defaults; what differs per project (commands, CI, secret store, contacts) lives in the Project section of each project's `CLAUDE.md`. The repository is both the plugin and its own marketplace. Releases are versioned: installed copies change only when a new version is released.
 
 ## Install
 
@@ -13,7 +13,33 @@ A Claude plugin with agents and skills for multi-agent software development. The
 /plugin install agent-kit@agent-kit
 ```
 
-**Updates:** the plugin has no fixed version, so every push to `main` is a new version. Turn on auto-update for the marketplace, or run `/plugin marketplace update agent-kit`.
+## Versions and channels
+
+The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json`, history in `CHANGELOG.md`). Installed copies update only when the version changes, so work merged between releases doesn't reach anyone.
+
+| Channel | How | Gets |
+| --- | --- | --- |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.2.0` | Exactly that release, until you add a newer tag |
+| Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
+| Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
+
+**Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
+
+```
+claude plugin marketplace add sadiq81/agentic-developer#v0.2.0 --scope project
+```
+
+Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.
+
+## Releasing
+
+1. Add the changes under a new heading in `CHANGELOG.md`.
+2. Bump `version` in `.claude-plugin/plugin.json`:
+   - **major:** a breaking change to the workflow, or an agent or skill renamed or removed
+   - **minor:** new agents, skills or rules
+   - **patch:** fixes and wording
+3. Run `python3 scripts/validate-kit.py`, `claude plugin validate .` and `scripts/test-worktree-scripts.sh`. CI runs them too.
+4. Merge, then tag the merge commit `vX.Y.Z` and push the tag.
 
 Skills load in chat, Cowork and Claude Code. Agents load in Cowork and Claude Code; in chat they are ignored. All names carry the plugin prefix: the skill `branching` is `agent-kit:branching`, the agent `reviewer` is `agent-kit:reviewer`.
 
@@ -32,6 +58,8 @@ agents/                           one file per agent
 skills/<name>/SKILL.md            one folder per skill
 templates/CLAUDE.md               the lead's instructions, copied into each project
 docs/third-party-skills.md        where the copied third-party skills come from, and their vetting
+scripts/                          the kit's validator and the worktree script tests
+CHANGELOG.md                      what changed in each release
 ```
 
 ## Agents
@@ -67,7 +95,7 @@ docs/third-party-skills.md        where the copied third-party skills come from,
 - **Data:** data-modelling, migrations, backup-restore
 - **Ops:** ci-pipeline, containers, heroku, iac, observability, incident-response
 - **Release:** release-notes, versioning, app-store-release
-- **Third-party, copied in:** grilling, grill-me, humanizer, frontend-design, skill-creator (sources and vetting in `docs/third-party-skills.md`)
+- **Third-party, copied in:** grilling, grill-me, humanizer, frontend-design, skill-creator, apple-hig-expert (sources and vetting in `docs/third-party-skills.md`)
 
 ## Security source documents
 
@@ -75,13 +103,15 @@ Put the current source texts in the project's `docs/security/`: the ASVS version
 
 ## Changing the kit
 
-Edit, then check before pushing:
+Work on a branch and open a PR to `main`. Before pushing, check:
 
 ```
+python3 scripts/validate-kit.py
 claude plugin validate .
+scripts/test-worktree-scripts.sh
 ```
 
-Push to `main`. Installed copies pick up the change on their next update.
+Changes reach installed copies with the next release (see Releasing). Try them first with `claude --plugin-dir .` in a test project.
 
 ## Licence
 
