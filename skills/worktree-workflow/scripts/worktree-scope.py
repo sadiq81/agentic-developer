@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Checks that an agent only changed what its role allows, including changes made through the shell.
+
+Usage: worktree-scope.py <worktree> --role <agent> [--since <commit>]
+  <agent>   the agent's name, e.g. reviewer, tester, debugger, docs-writer
+  --since   the commit the worktree was at when the agent started (default: HEAD, so only
+            uncommitted and untracked changes are checked)
+
+Exit code 0 when every change is allowed, 1 when any isn't, 2 on bad input.
+The lead records HEAD before handing a worktree to an agent, and runs this when the agent returns.
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import path_policy  # noqa: E402
+
+
+def git(worktree, *args):
+    return subprocess.run(["git", "-C", worktree, *args], capture_output=True, text=True, check=True).stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("worktree")
+    parser.add_argument("--role", required=True)
+    parser.add_argument("--since", default="HEAD")
+    args = parser.parse_args()
+
+    try:
+        root = git(args.worktree, "rev-parse", "--show-toplevel").strip()
+        # --no-renames reports a rename as a deletion plus an addition, so both paths are checked;
+        # otherwise git names only the new path, and renaming a protected file would go unnoticed.
+        changed = set(git(root, "diff", "--no-renames", "--name-only", f"{args.since}..HEAD").split("\n"))
+        for line in git(root, "status", "--porcelain", "--no-renames", "--untracked-files=all").splitlines():
+            for entry in line[3:].split(" -> "):  # both sides, should a rename still be reported
+                changed.add(entry.strip('"'))
+    except subprocess.CalledProcessError as exc:
+        print(f"worktree-scope: {exc.stderr.strip() or exc}", file=sys.stderr)
+        return 2
+    changed.discard("")
+
+    role = path_policy.role_of(args.role)
+    if role is None:
+        print(f"worktree-scope: {args.role} is unrestricted; {len(changed)} changed file(s)")
+        return 0
+
+    violations = [(rel, path_policy.check(role, rel, root)) for rel in sorted(changed)]
+    violations = [(rel, why) for rel, why in violations if why]
+    if not violations:
+        print(f"worktree-scope: ok, {args.role} changed {len(changed)} file(s), all allowed")
+        return 0
+    print(f"worktree-scope: {args.role} changed files outside its role:")
+    for rel, why in violations:
+        print(f"  {rel}: {why}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

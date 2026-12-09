@@ -22,7 +22,7 @@ More domains will be added the same way: one opinionated stack skill each, writt
 You don't need the whole kit on day one.
 
 1. Install the plugin (below).
-2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`; it keeps agents away from secrets and asks before pushes and deploys. Leave the rest for later.
+2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`. It turns on the sandbox, keeps the file tools away from common secret files (env files, keys, certificates, Terraform state, SSH, AWS and Kubernetes credentials), and asks before pushes, installs, Heroku, Azure, Terraform, fastlane, PR merges, new git remotes and fetches from URLs. Add your git host and registries to its allowlist if they aren't GitHub, npm or PyPI (`agent-security`). Leave the rest for later.
 3. Give the lead a small task and say it's **low risk**. It runs the implementer in a worktree, then the reviewer, and merges once the build and tests pass and the review has no blocking findings.
 4. Move up to standard and high risk as you need them. Gates, metrics, pinned versions and the other Project fields can come later.
 
@@ -43,14 +43,14 @@ The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json
 
 | Channel | How | Gets |
 | --- | --- | --- |
-| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.4.0` | Exactly that release, until you add a newer tag |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.5.0` | Exactly that release, until you deliberately change the pinned tag |
 | Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
 | Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
 
 **Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
 
 ```
-claude plugin marketplace add sadiq81/agentic-developer#v0.4.0 --scope project
+claude plugin marketplace add sadiq81/agentic-developer#v0.5.0 --scope project
 ```
 
 Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.
@@ -62,7 +62,7 @@ Record the version in the project's `CLAUDE.md` (Project section). Moving to a n
    - **major:** a breaking change to the workflow, or an agent or skill renamed or removed
    - **minor:** new agents, skills or rules
    - **patch:** fixes and wording
-3. Run `python3 scripts/validate-kit.py`, `claude plugin validate .` and `scripts/test-worktree-scripts.sh`. CI runs them too.
+3. Run the checks below. CI runs them too, on Ubuntu and macOS, and on a release tag it also checks that the tag matches the version.
 4. Merge, then tag the merge commit `vX.Y.Z` and push the tag.
 
 Skills load in chat, Cowork and Claude Code. Agents load in Cowork and Claude Code; in chat they are ignored. All names carry the plugin prefix: the skill `branching` is `agent-kit:branching`, the agent `reviewer` is `agent-kit:reviewer`.
@@ -82,9 +82,10 @@ agents/                           one file per agent
 skills/<name>/SKILL.md            one folder per skill
 templates/CLAUDE.md               the lead's instructions, copied into each project
 templates/settings.json           permission rules, copied to each project's .claude/settings.json
-hooks/                            the session-start hook that shows the lead its saved state
+hooks/                            the session-start hook (shows the lead its saved state) and the write hook (keeps agents to their files)
 docs/third-party-skills.md        where the copied third-party skills come from, and their vetting
 scripts/                          the kit's validator and the worktree script tests
+tests/                            tests for the validator and the agent file rules
 CHANGELOG.md                      what changed in each release
 ```
 
@@ -135,6 +136,8 @@ Work on a branch and open a PR to `main`. Before pushing, check:
 python3 scripts/validate-kit.py
 claude plugin validate .
 scripts/test-worktree-scripts.sh
+python3 -m unittest discover -s tests
+shellcheck skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
 ```
 
 Changes reach installed copies with the next release (see Releasing). Try them first with `claude --plugin-dir .` in a test project.

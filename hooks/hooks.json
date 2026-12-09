@@ -1,5 +1,5 @@
 {
-  "description": "At session start, show the lead its saved state (.claude/lead-status.md) and the worktree status, in projects that keep a lead status file.",
+  "description": "Show the lead its saved state at session start, and block file changes an agent's role doesn't allow.",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,19 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
             "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/check-agent-write.py\"",
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

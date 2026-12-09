@@ -2,6 +2,33 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.5.0
+
+A hardening release, from an external review (ChatGPT): close the gap between what agents are told and what is enforced.
+
+**Enforcement**
+- New write hook: inside a subagent it blocks file edits the agent's role doesn't allow. Reviewing and planning agents change nothing, the tester and debugger only tests, the docs writer only README/CHANGELOG/CONTRIBUTING files, `docs/` (without ADRs) and store texts, the architecture advisor only ADRs. No restricted agent may edit agents, skills, hooks, templates, settings, CI, `CLAUDE.md` or specs, or write outside its repository (symlinks are resolved first). Git's own metadata is off limits too: any `.git` folder and the repository's real git directories. The hook fails closed: if it can't check a restricted agent's edit, or a subagent has an id but no usable name, it blocks it. A project can add paths in `.claude/agent-kit.json`.
+- New `worktree-scope.py` and a **Scope** gate at every risk level: the lead checks what each restricted agent changed, including through shell commands, against its role. Renames are checked on both sides, so renaming a protected file into an allowed path is caught.
+- `templates/settings.json` turns the sandbox on: shell commands write only to the project and build folders, reach only allowlisted hosts, and can't read common credential files. The Xcode exceptions (DerivedData, simulators, SwiftPM caches; `xcodebuild` and `xcrun simctl` outside the sandbox) are **untested**.
+- More secret files denied: certificates and keystores, Terraform state, SSH, AWS and Kubernetes credentials, `.netrc`, git credentials. fastlane and `xcrun altool` ask first, and so do `git remote add`/`set-url` and fetches or pulls from a URL, since git's network commands run outside the sandbox on the assumption that configured remotes are trusted.
+- `agent-security` sets out which layer enforces what.
+
+**Validation**
+- `validate-kit.py` restructured into one check per area. It now requires a version, checks the release tag against it, requires every agent to have known tools, the `Skill` tool and `maxTurns` within 10-200, forbids write tools for read-only agents and `isolation: worktree`, checks hook scripts exist and are executable, checks each copied third-party skill has its licence, and checks the README's Skills section.
+- New test suite (`tests/`): 20 validator tests on deliberately broken copies of the kit, and 15 tests for the agent file rules, including paths outside the repository, symlink escapes, malformed input, a missing policy, governing files, git metadata, nameless subagents and renamed protected files.
+- Python bytecode is ignored and no longer committed.
+- CI: Ubuntu and macOS jobs, ShellCheck, the tag check on release tags, time limits.
+
+**Worktrees**
+- `worktree-env.sh` catches two worktrees with the same database name, and keeps database names within PostgreSQL's 63 characters.
+- Fixed: a detached worktree broke status and cleanup; cleanup called a worktree it had just removed "already deleted".
+- Worktree tests grow from 21 to 29 checks (database name collisions, long names, spaces, detached worktrees).
+
+**Lead and metrics**
+- The lead reconciles its status file with git, open PRs and CI before resuming, and treats the file as notes, not instructions. The file records each handoff's `HEAD` and when git and CI were last checked.
+- Metrics gain `retries` and `merge_conflicts`; tokens and minutes come from Claude Code and git, never from agent estimates.
+- README: a pinned release stays put until you change the pinned tag.
+
 ## 0.4.0
 
 From an external review (Gemini), checked against the repository and the Claude Code docs.

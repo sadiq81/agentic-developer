@@ -21,10 +21,10 @@ if [ "$abs" = "$main_abs" ]; then
 fi
 
 # Every worktree entry: path, branch, and whether its folder is gone.
-entries=$(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\t%s\t%s\n", p, b, pr}')
+entries=$(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\037%s\037%s\n", p, b, pr}')
 
 entry=""; branch=""
-while IFS=$'\t' read -r wpath wbranch _; do
+while IFS=$'\037' read -r wpath wbranch _; do
   wabs=$(cd "$wpath" 2>/dev/null && pwd -P || echo "$wpath")
   if [ "$wabs" = "$abs" ] || [ "$wpath" = "$abs" ]; then entry=$wpath; branch=$wbranch; fi
 done <<<"$entries"
@@ -64,17 +64,19 @@ if [ -d "$entry" ]; then
   fi
   if [ "$force" = "--force" ]; then git worktree remove --force "$entry"; else git worktree remove "$entry"; fi
   echo "removed worktree $entry"
+  removed=1
 fi
 
 # Worktrees whose folder is gone, this one included: prune them, then handle their branches.
 missing=()
-while IFS=$'\t' read -r wpath wbranch gone; do
-  if [ "$gone" = 1 ] || { [ -n "$wpath" ] && [ ! -d "$wpath" ]; }; then missing+=("$wpath"$'\t'"$wbranch"); fi
+while IFS=$'\037' read -r wpath wbranch gone; do
+  [ "${removed:-0}" = 1 ] && [ "$wpath" = "$entry" ] && continue  # removed above, not missing
+  if [ "$gone" = 1 ] || { [ -n "$wpath" ] && [ ! -d "$wpath" ]; }; then missing+=("$wpath"$'\037'"$wbranch"); fi
 done <<<"$entries"
 git worktree prune
 handled_target=0
 for m in ${missing[@]+"${missing[@]}"}; do
-  wpath=${m%%$'\t'*}; wbranch=${m#*$'\t'}
+  wpath=${m%%$'\037'*}; wbranch=${m#*$'\037'}
   echo "pruned worktree $wpath (its folder was already deleted)"
   if [ "$wpath" = "$entry" ]; then remove_branch "$wbranch" "$force"; handled_target=1
   else remove_branch "$wbranch" ""; fi

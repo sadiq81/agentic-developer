@@ -1,4 +1,4 @@
-# Checks the kit's structure on every push and pull request.
+# Checks the kit on every push, pull request and release tag.
 name: validate
 
 on:
@@ -12,11 +12,29 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Kit structure (frontmatter, names, references, links, placeholders)
+      - name: Kit (manifests, versions, skills, agents, permissions, hooks, docs, links)
         run: python3 scripts/validate-kit.py
+      - name: Release tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/validate-kit.py --tag "$GITHUB_REF_NAME"
       - name: Claude Code plugin and marketplace manifests
         run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .
+      - name: Tests (validator, agent file rules)
+        run: python3 -m unittest discover -s tests -v
+      - name: ShellCheck
+        run: shellcheck skills/worktree-workflow/scripts/*.sh hooks/*.sh scripts/*.sh
       - name: Worktree scripts
         run: scripts/test-worktree-scripts.sh
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Worktree scripts (macOS bash and tools)
+        run: scripts/test-worktree-scripts.sh
+      - name: Tests (validator, agent file rules)
+        run: python3 -m unittest discover -s tests -v

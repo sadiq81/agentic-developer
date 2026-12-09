@@ -15,7 +15,7 @@ attention=0
 targets=$(git -C "$main" for-each-ref --format='%(refname:short)' refs/heads | grep -E '^main$|(^|/)develop$' || true)
 
 printf '%-40s %-60s %5s  %s\n' WORKTREE BRANCH AGE STATE
-while IFS=$'\t' read -r path branch prunable; do
+while IFS=$'\037' read -r path branch prunable; do
   [ "$path" = "$main" ] && continue
   state=()
   age="-"
@@ -51,6 +51,6 @@ while IFS=$'\t' read -r path branch prunable; do
   case " ${state[*]-} " in *MISSING*|*STALE*|*MERGED*) attention=1 ;; esac
   if [ ${#state[@]} -eq 0 ]; then state=("active"); fi
   printf '%-40s %-60s %5s  %s\n' "${path#"$main"/}" "${branch:-(detached)}" "$age" "${state[*]}"
-done < <(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\t%s\t%s\n", p, b, pr}')
+done < <(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\037%s\037%s\n", p, b, pr}')
 
 exit "$attention"
