@@ -6,7 +6,7 @@ description: Conventions for Swift server apps on Vapor 4 - layout, controller/s
 # Swift / Vapor
 
 ## Versions and tools
-- Swift 6 toolchain and language mode (`swift-tools-version:6.0`), Vapor 4 with async/await. Vapor 5 is in alpha: don't use it until it's stable.
+- Swift 6 toolchain and language mode (`swift-tools-version:6.0`), Vapor 4 with async/await. Vapor 5 is in beta (5.0.0-beta.6 in December 2026): don't use it until it's stable.
 - Executable target `App`, test target `AppTests`. Commit `Package.resolved`.
 - Packages, added only when the app needs them: `vapor` (+ `VaporTesting`), `fluent` + `fluent-postgres-driver`, `redis`, `queues` + `queues-redis-driver`, `jwt`, `apns` (`VaporAPNS`), `SwiftSoup`. Ask before adding others. Check the latest tag before adding a package; don't trust a version from memory.
 

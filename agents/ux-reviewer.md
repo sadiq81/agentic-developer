@@ -1,8 +1,9 @@
 ---
 name: ux-reviewer
 description: Reviews the user-facing result (flows, empty and error states, copy, accessibility). Read-only. Use on UI changes.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 disallowedTools: Write, Edit
+maxTurns: 40
 skills:
   - agent-kit:accessibility
 color: purple

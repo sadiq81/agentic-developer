@@ -13,10 +13,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Kit structure (frontmatter, names, references, links, placeholders)
         run: python3 scripts/validate-kit.py
       - name: Claude Code plugin and marketplace manifests
-        run: npx -y @anthropic-ai/claude-code@2.1.339 plugin validate .
+        run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .
       - name: Worktree scripts
         run: scripts/test-worktree-scripts.sh

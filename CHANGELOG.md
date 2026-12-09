@@ -2,6 +2,29 @@
 
 The kit follows semantic versioning. Installed copies update when `version` in `.claude-plugin/plugin.json` changes; each release is tagged `vX.Y.Z`.
 
+## 0.4.0
+
+From an external review (Gemini), checked against the repository and the Claude Code docs.
+
+**Worktrees**
+- Agents no longer use `isolation: worktree`, which branched from the default branch and named branches outside `branching`. The lead creates each worktree on its branch, checks it with `worktree-env.sh`, and hands its absolute path to the implementer, tester and maintenance agents, who work only there.
+- `worktree-env.sh` refuses the main checkout; database names start with `wt_`.
+- `worktree-status.sh` counts age from the branch's creation and shows a new worktree as "not started" instead of stale or merged.
+- `worktree-cleanup.sh` also deletes the merged branches of worktrees already deleted from disk, and reports a port collision instead of hiding it.
+- The worktree tests grow from 16 to 21 checks.
+
+**Agents and permissions**
+- Every agent has an explicit tool list and a `maxTurns` limit. Agents that load skills on demand now have the `Skill` tool, which `security-compliance` and `ux-reviewer` were missing.
+- The debugger may write the failing test but not change production code.
+- New `templates/settings.json` with deny and ask rules, to copy to `.claude/settings.json`. `agent-security` explains that project settings are where the rules are enforced, and that Bash isn't read-only.
+- New session-start hook: in a project with `.claude/lead-status.md`, it shows the lead that file and the worktree status.
+
+**Fixes**
+- The last six `<!-- Placeholder -->` comments in agents point to new Project fields: planning rules, hotspot files, maintenance schedule, git host and PR tool, environments and approvals, database and migration tool, and docs.
+- `validate-kit.py` catches placeholder comments, reads multi-line descriptions, and checks that the README lists every skill and agent. `agent-security` added to the README.
+- CI: `actions/checkout` v7.0.1 and `gitleaks-action` v3.0.0 (Node 24; the Node 20 versions stop working on GitHub's runners), Claude Code 2.1.337 (the current release).
+- `swift-vapor`: Vapor 5 is in beta. `.gitignore` covers `.claude/lead-status.md`.
+
 ## 0.3.0
 
 - The lead keeps its state in `.claude/lead-status.md` (tasks, worktrees, evidence, decisions, next step), updates it at every step, and resumes from it instead of from memory.

@@ -1,7 +1,8 @@
 ---
 name: explorer
 description: Read-only researcher that sweeps a large codebase or documentation and returns conclusions, not file dumps. Use when answering a question needs many files.
-tools: Read, Grep, Glob, WebSearch, WebFetch
+tools: Read, Grep, Glob, WebSearch, WebFetch, Skill
+maxTurns: 40
 model: haiku
 color: yellow
 ---

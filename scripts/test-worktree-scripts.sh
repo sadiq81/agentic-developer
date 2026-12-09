@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests the worktree scripts against a scratch repository with five worktrees:
-# active, merged, stale, dirty, and deleted from disk. Exit code 0 when every check passes.
+# Tests the worktree scripts against a scratch repository with worktrees that are active, merged,
+# stale, dirty, new off an old parent, deleted from disk, and deleted from disk after merging. Exit code 0 when every check passes.
 set -u
 S="$(cd "$(dirname "$0")/../skills/worktree-workflow/scripts" && pwd)"
 T=$(mktemp -d); trap 'cd /; rm -rf "$T"' EXIT
@@ -17,33 +17,52 @@ commit() { (cd ".claude/worktrees/$1" && echo "$1" > "$1" && git add "$1" && GIT
 mk active; commit active "$now"
 mk merged; commit merged "$old3"
 git checkout -q 1.0.0/Story-1/develop && git merge -q --no-ff --no-edit 1.0.0/Story-1/merged && git checkout -q main
-mk stale; commit stale "$old5"
+GIT_COMMITTER_DATE=$old5 mk stale; commit stale "$old5"
 mk dirty; commit dirty "$now"; echo more >> .claude/worktrees/dirty/dirty
 mk gone; commit gone "$now"; rm -rf .claude/worktrees/gone
+mk gonemerged; commit gonemerged "$old3"
+git checkout -q 1.0.0/Story-1/develop && git merge -q --no-ff --no-edit 1.0.0/Story-1/gonemerged && git checkout -q main
+rm -rf .claude/worktrees/gonemerged
+# A new task off a parent whose last commit is days old: not started, and not stale or merged.
+git branch 1.0.0/Story-2/develop "$(git rev-parse 1.0.0/develop)"
+git worktree add -q -b 1.0.0/Story-2/fresh .claude/worktrees/fresh 1.0.0/Story-2/develop
 
 out=$("$S/worktree-status.sh"); code=$?
 check "status exits 1 when something needs attention" '[ $code = 1 ]'
 check "status: active"  'grep -q "worktrees/active .* active$" <<<"$out"'
-check "status: merged"  'grep -q "worktrees/merged .*nothing beyond 1.0.0/Story-1/develop" <<<"$out"'
+check "status: merged"  'grep -q "worktrees/merged .*MERGED into 1.0.0/Story-1/develop" <<<"$out"'
 check "status: stale"   'grep -q "worktrees/stale .*STALE" <<<"$out"'
 check "status: dirty"   'grep -q "worktrees/dirty .*dirty" <<<"$out"'
 check "status: missing" 'grep -q "worktrees/gone .*MISSING" <<<"$out"'
+check "status: a new worktree off an old parent is not started" 'grep -q "worktrees/fresh .* not started$" <<<"$out"'
 
 env_out=$(cd .claude/worktrees/active && "$S/worktree-env.sh")
 check "env prints a port"            'grep -q "^export PORT=3[0-9][0-9][0-9]$" <<<"$env_out"'
-check "env names the database"       'grep -q "^export DB_NAME=active$" <<<"$env_out"'
+check "env names the database"       'grep -q "^export DB_NAME=wt_active$" <<<"$env_out"'
 check "env refuses a non-worktree"   '! "$S/worktree-env.sh" / 2>/dev/null'
+check "env refuses the main checkout" '! "$S/worktree-env.sh" . 2>/dev/null'
 
 check "cleanup refuses the main worktree"  '! "$S/worktree-cleanup.sh" . 2>/dev/null'
 check "cleanup refuses a non-worktree"     '! "$S/worktree-cleanup.sh" /tmp 2>/dev/null'
 check "cleanup refuses uncommitted changes" '! "$S/worktree-cleanup.sh" .claude/worktrees/dirty 2>/dev/null'
 "$S/worktree-cleanup.sh" .claude/worktrees/merged >/dev/null
 check "cleanup deletes a merged branch"    '! git show-ref -q refs/heads/1.0.0/Story-1/merged'
+check "cleanup also deletes the merged branch of a worktree missing from disk" '! git show-ref -q refs/heads/1.0.0/Story-1/gonemerged'
+check "cleanup keeps the unmerged branch of a worktree missing from disk" 'git show-ref -q refs/heads/1.0.0/Story-1/gone'
 "$S/worktree-cleanup.sh" .claude/worktrees/stale >/dev/null
 check "cleanup keeps an unmerged branch"   'git show-ref -q refs/heads/1.0.0/Story-1/stale'
 "$S/worktree-cleanup.sh" .claude/worktrees/dirty --force >/dev/null
 check "cleanup --force removes dirty work" '[ ! -d .claude/worktrees/dirty ]'
+"$S/worktree-cleanup.sh" .claude/worktrees/fresh >/dev/null
 
 "$S/worktree-status.sh" >/dev/null; code=$?
 check "status exits 0 when only active worktrees remain" '[ $code = 0 ]'
+
+# Port collision: find a second name with the same port as "active", and check cleanup reports it.
+p() { echo $((3000 + $(printf '%s' "$1" | cksum | cut -d' ' -f1) % 1000)); }
+target=$(p active); twin=""
+for i in $(seq 1 20000); do if [ "$(p "t$i")" = "$target" ]; then twin="t$i"; break; fi; done
+git worktree add -q -b collide ".claude/worktrees/$twin" main
+err=$("$S/worktree-cleanup.sh" ".claude/worktrees/$twin" 2>&1 >/dev/null || true)
+check "cleanup reports a port collision instead of hiding it" 'grep -q "collides" <<<"$err"'
 exit $fail

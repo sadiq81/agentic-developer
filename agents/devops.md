@@ -1,6 +1,8 @@
 ---
 name: devops
 description: Owns CI/CD pipelines, containers, infrastructure as code and environments. Has elevated permissions. Use for pipeline, deployment and infrastructure changes.
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill
+maxTurns: 100
 skills:
   - agent-kit:project-conventions
   - agent-kit:ci-pipeline
@@ -20,4 +22,4 @@ You change pipelines and infrastructure.
 
 Report what changed, the plan or diff output, and the rollback steps.
 
-<!-- Placeholder: environments, cloud provider, approval rules -->
+Environments, cloud and who approves what are under **Delivery** in the Project section of the project's `CLAUDE.md`.

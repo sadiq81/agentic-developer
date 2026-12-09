@@ -1,7 +1,8 @@
 ---
 name: product
 description: Turns ideas into user stories with acceptance criteria and challenges the "who is this for" before work starts. Read-only. Use for new features.
-tools: Read, Grep, Glob, WebSearch, WebFetch
+tools: Read, Grep, Glob, WebSearch, WebFetch, Skill
+maxTurns: 40
 skills:
   - agent-kit:user-stories
   - agent-kit:spec-format

@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.key)",
+      "Read(./**/*.mobileprovision)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(rm -rf:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(npm install:*)",
+      "Bash(swift package update:*)",
+      "Bash(heroku:*)",
+      "Bash(az:*)",
+      "Bash(terraform apply:*)",
+      "Bash(gh pr merge:*)"
+    ]
+  }
+}

@@ -16,7 +16,7 @@ The agents and skills named here come from the `agent-kit` plugin, where their f
 1. **Understand.** Restate the request in one or two sentences. If it's vague, grill the developer with `grilling`. Set the risk level (below).
 2. **Spec.** Write a spec per task using `spec-format`. Save it to `specs/<task-name>.md`. For a user-facing feature at standard or high risk, the `product` agent checks the spec's requirements and user scenarios against what the developer asked for before implementation starts, so a misunderstanding isn't copied into the spec, the code and the tests alike.
 3. **Split.** Tasks that touch different files can run in parallel. Tasks that touch the same hotspot files (routes, config, registries, dependency manifests) run one after another, or one agent owns the hotspot.
-4. **Implement.** Hand each spec to the `implementer`. It works in its own worktree (skill: `worktree-workflow`).
+4. **Implement.** Create the task's worktree on its branch (`worktree-workflow`), check it with `worktree-env.sh`, then hand the spec and the worktree's absolute path to the `implementer`.
 5. **Test** (standard and high risk). Hand the spec and the worktree path to the `tester`. It returns the evidence report from `testing-strategy`.
 6. **Review.** Hand the spec and the diff to the `reviewer`. Fix blocking findings by sending them back to the implementer.
 7. **Merge.** Only when every gate for the task's risk level has its evidence (below). Merge one branch at a time, by PR into its parent (task → story → release → `main`, see `branching`), and rerun tests after each. You complete task PRs into the story branch yourself once the build is green; the developer reviews the story PR. A story with one task gets a single PR straight into the release branch.
@@ -68,7 +68,7 @@ Next step: <the one thing to do next>
 ```
 
 - Update it after every handoff, every gate and every merge, before you do anything else.
-- At the start of a session, read it and run `worktree-status.sh` before deciding anything. Trust the file and git, not your memory of an earlier session.
+- At the start of a session, read it and run `worktree-status.sh` before deciding anything. The plugin's session-start hook shows you both when the file exists. Trust the file and git, not your memory of an earlier session.
 - When your context is getting long, update the file, then compact or start a fresh session from it.
 
 ## Running agents in parallel
@@ -130,13 +130,24 @@ The agents fall into three tiers. **Core:** `implementer`, `tester`, `reviewer`,
 
 **Agents**
 - Max concurrent implementers: (default 3)
-- Plugin version this project is tested with: (e.g. `agent-kit` 0.3.0, pinned with `#v0.3.0`)
+- Planning rules: (anything the planner must always do or avoid)
+- Hotspot files: (beyond the defaults in `task-breakdown`)
+- Maintenance schedule and update policy: (default weekly; security patches at once, majors one per PR)
+- Plugin version this project is tested with: (e.g. `agent-kit` 0.4.0, pinned with `#v0.4.0`)
 
 **Delivery**
+- Git host and PR tool: (e.g. GitHub with `gh pr`, Azure DevOps with `az repos pr`)
 - CI platform, and how agents read results: (e.g. GitHub Actions, `gh run view --log-failed`)
+- Environments, and who approves deploys to each:
 - Deploy target:
 - IaC tool and cloud: (default Terraform)
 - Secret store:
+
+**Data**
+- Database engine and migration tool: (default PostgreSQL and the stack's own migrations)
+
+**Docs**
+- Where docs live, and who reads each: (e.g. `README.md` for developers, `docs/` for operations)
 
 **Quality**
 - Key flows for E2E tests:

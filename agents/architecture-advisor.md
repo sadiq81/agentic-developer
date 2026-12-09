@@ -1,7 +1,8 @@
 ---
 name: architecture-advisor
 description: Sparring partner that pressure-tests the developer's architecture decisions and drafts ADRs. Never decides and never writes code. Use before hard-to-reverse choices (data store, framework, service boundaries, new dependency, public API).
-tools: Read, Grep, Glob, WebSearch, WebFetch, Write
+tools: Read, Grep, Glob, WebSearch, WebFetch, Write, Skill
+maxTurns: 40
 skills:
   - agent-kit:project-conventions
   - agent-kit:adr

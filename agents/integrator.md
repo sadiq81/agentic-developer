@@ -1,6 +1,8 @@
 ---
 name: integrator
 description: Owns hotspot files (routes, config, registries, dependency manifests) and merges parallel branches one at a time. Use when parallel work collides or several branches are ready to merge.
+tools: Read, Grep, Glob, Bash, Write, Edit, Skill
+maxTurns: 100
 skills:
   - agent-kit:project-conventions
   - agent-kit:worktree-workflow
@@ -17,4 +19,4 @@ You bring parallel work together safely.
 
 Report what was merged, the conflicts and how you resolved them, and the test results.
 
-<!-- Placeholder: list of hotspot files for this project -->
+This project's hotspot files are under **Hotspot files** in the Project section of the project's `CLAUDE.md`; the defaults are in `task-breakdown`.

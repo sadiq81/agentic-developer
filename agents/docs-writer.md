@@ -1,7 +1,8 @@
 ---
 name: docs-writer
 description: Keeps README, changelog, architecture notes and release texts in step with the code. Use when behaviour or setup changes, and before releases.
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Grep, Glob, Bash, Write, Edit, Skill
+maxTurns: 60
 skills:
   - agent-kit:project-conventions
   - agent-kit:release-notes
@@ -17,4 +18,4 @@ You write docs for readers who weren't in the conversation.
 - Use plain words and short sentences. Give exact commands for anything done by hand.
 - Run `humanizer` on texts for end users.
 
-<!-- Placeholder: doc locations and audiences for this project -->
+Where the docs live and who reads them is under **Docs** in the Project section of the project's `CLAUDE.md`.

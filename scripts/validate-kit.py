@@ -41,10 +41,12 @@ def frontmatter(path):
 
 
 def description_of(fields):
-    value = fields.get("description", "")
-    if value in ("|", ">", "|-", ">-"):
-        return ""
-    return value.split("\n", 1)[0] if not value.startswith(("|", ">")) else value
+    """The description as text: a YAML block scalar (| or >) is joined from its indented lines."""
+    value = fields.get("description", "").strip()
+    first, _, rest = value.partition("\n")
+    if first in ("|", ">", "|-", ">-", "|+", ">+"):
+        return " ".join(line.strip() for line in rest.splitlines()).strip()
+    return value.strip("\"'")
 
 
 # Manifests
@@ -85,10 +87,10 @@ for folder in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
     fields = frontmatter(skill_md)
     if fields.get("name") != folder.name:
         error(skill_md, f"name {fields.get('name')!r} must equal the folder name {folder.name!r}")
-    description = fields.get("description", "").strip()
+    description = description_of(fields)
     if not description:
         error(skill_md, "missing description")
-    if "<" in description or ">" in description.lstrip(">"):
+    if "<" in description or ">" in description:
         error(skill_md, "description must not contain angle brackets")
     if len(description) > 1024:
         error(skill_md, f"description is {len(description)} characters; the limit is 1024")
@@ -99,7 +101,7 @@ for agent in sorted(agents_dir.glob("*.md")):
     fields = frontmatter(agent)
     if fields.get("name") != agent.stem:
         error(agent, f"name {fields.get('name')!r} must equal the file name {agent.stem!r}")
-    if not fields.get("description"):
+    if not description_of(fields):
         error(agent, "missing description")
     for line in fields.get("skills", "").splitlines():
         ref = line.strip().lstrip("- ").strip()
@@ -128,14 +130,24 @@ for doc in own_markdown:
             error(doc, f"broken link to {target}")
     if doc.name == "SKILL.md":
         for ref in SKILL_FILE.findall(prose):
-            if not (doc.parent / ref).exists() and "<" not in ref:
-                error(doc, f"refers to {ref}, which doesn't exist in this skill")
+            if not (doc.parent / ref).exists() and not (ROOT / ref).exists() and "<" not in ref:
+                error(doc, f"refers to {ref}, which exists neither in this skill nor in the repository")
     for name in PREFIXED.findall(prose):
         if name not in skills and not (agents_dir / f"{name}.md").exists():
             error(doc, f"refers to {prefix}:{name}, which is neither a skill nor an agent")
-    # stack-template is a template for new stack skills; its placeholders are the point.
-    if re.search(r"<placeholder", text, re.I) and "stack-template" not in doc.parts:
+    # stack-template's placeholders are the point; the changelog may describe removed ones.
+    if re.search(r"<placeholder|<!--\s*placeholder", text, re.I) and "stack-template" not in doc.parts and doc.name != "CHANGELOG.md":
         error(doc, "contains a <placeholder>")
+
+# README lists every skill and agent
+readme = ROOT / "README.md"
+readme_text = readme.read_text(encoding="utf-8")
+for name in sorted(skills):
+    if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", readme_text):
+        error(readme, f"doesn't list the skill {name}")
+for agent in sorted(agents_dir.glob("*.md")):
+    if not re.search(rf"^\|\s*`?{re.escape(agent.stem)}`?\s*\|", readme_text, re.M):
+        error(readme, f"doesn't list the agent {agent.stem}")
 
 if errors:
     print("\n".join(errors))

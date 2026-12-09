@@ -21,7 +21,7 @@ Agents read untrusted content (code, issues, web pages, dependency files, tool o
 
 ## Enforce it, don't only write it down
 
-Write the policy into the project's `.claude/settings.json`, so it doesn't rely on the agents remembering it. For example:
+Write the policy into the project's `.claude/settings.json`, so it doesn't rely on the agents remembering it. Start from the kit's `templates/settings.json`. The project settings are the place to enforce it: for agents that come from a plugin, Claude Code ignores the agent's own `permissionMode` and `hooks`. The template's core:
 
 ```json
 {
@@ -46,7 +46,8 @@ Write the policy into the project's `.claude/settings.json`, so it doesn't rely 
 }
 ```
 
-- Give each agent only the tools it needs (`tools` and `disallowedTools` in its definition). Read-only agents stay read-only.
+- Give each agent only the tools it needs (`tools` and `disallowedTools` in its definition), and a `maxTurns` limit so a stuck agent stops.
+- **Bash is not read-only.** An agent without `Write` or `Edit` but with `Bash` can still change files through the shell. For the reviewer, security and UX agents, "read-only" is a rule they follow; the settings' deny and ask rules and the sandbox are what actually stop them.
 - Turn on Claude Code's sandbox where available, so commands can only write inside the project and reach allowed hosts.
 - Keep `.env` files and keys out of the repository (`secrets-management`) and in `.gitignore`, so agents can't read them in a worktree either.
 

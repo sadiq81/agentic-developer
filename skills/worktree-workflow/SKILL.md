@@ -9,12 +9,22 @@ Each parallel task gets its own git worktree: a separate checkout of the same re
 
 ## Creating a worktree
 
-Use Claude Code's built-in support. Don't script your own.
+The lead creates every worktree, on a branch named by `branching` and from the right parent:
 
-- **A separate session:** create the worktree on a branch named by `branching`, then start Claude Code in it:
-  `git worktree add -b 1.0.0/Story-8-App-Skeleton/Task-15-Project-configuration .claude/worktrees/Task-15 1.0.0/Story-8-App-Skeleton/develop`
-  Don't use `claude --worktree`, because it names branches `worktree-<name>`.
-- **A subagent:** agents with `isolation: worktree` (like `implementer`) get a temporary worktree automatically.
+`git worktree add -b 1.0.0/Story-8-App-Skeleton/Task-15-Project-configuration .claude/worktrees/Task-15 1.0.0/Story-8-App-Skeleton/develop`
+
+Then it runs `worktree-env.sh .claude/worktrees/Task-15` to check the worktree and its resources, and hands the worktree's **absolute path** to the agent along with the spec. The tester later gets the same path.
+
+Don't use Claude Code's automatic worktrees for task work. `claude --worktree` names branches `worktree-<name>`, and an agent with `isolation: worktree` gets a temporary worktree branched from the default branch, not from the story's `develop`. Both break `branching`.
+
+## Working in a worktree you were given
+
+An agent starts in the main checkout, and `cd` doesn't carry over between its shell commands. So:
+
+- Use the worktree's absolute path for every file you read, edit or create.
+- Start every shell command with `cd <worktree> && ...` (or use `git -C <worktree>`).
+- First run `cd <worktree> && <this skill's scripts>/worktree-env.sh`. It fails in the main checkout or a non-worktree; if it does, stop and report instead of working.
+- Never edit files in the main checkout or another task's worktree.
 
 Make sure `.claude/worktrees/` is in `.gitignore`.
 
@@ -24,9 +34,9 @@ The lifecycle checks are scripts, so they don't depend on an agent remembering t
 
 | Script | When | What it does |
 | --- | --- | --- |
-| `worktree-env.sh [path]` | Right after creating a worktree, and in every command that starts a server, database or simulator | Verifies the path is a worktree and prints `PORT`, `DB_NAME`, `SIMULATOR_NAME` and `DERIVED_DATA_PATH` for it. Fails if its port collides with another worktree's. Use it as `eval "$(worktree-env.sh)"`. |
-| `worktree-status.sh [--days N]` | At the start and end of each session, and before merging | Lists every worktree with branch, age and state: active, dirty, stale (no commit in N days, default 3), merged, or missing from disk. Exits 1 if any needs attention. |
-| `worktree-cleanup.sh <path> [--force]` | When a task is merged, or abandoned | Removes the worktree, deletes its branch once merged into `main` or a `develop` branch, prunes stale entries, prints the database and simulator to drop, and ends with `git worktree list`. Refuses a worktree with uncommitted changes unless `--force`. |
+| `worktree-env.sh [path]` | Right after creating a worktree, and in every command that starts a server, database or simulator | Verifies the path is a task worktree (not the main checkout) and prints `PORT`, `DB_NAME` (prefixed `wt_`), `SIMULATOR_NAME` and `DERIVED_DATA_PATH` for it. Fails if its port collides with another worktree's. Use it as `eval "$(worktree-env.sh)"`. |
+| `worktree-status.sh [--days N]` | At the start and end of each session, and before merging | Lists every worktree with branch, age and state: active, not started, dirty, stale (no commit or creation in N days, default 3), merged, or missing from disk. Exits 1 if any is stale, merged or missing. |
+| `worktree-cleanup.sh <path> [--force]` | When a task is merged, or abandoned | Removes the worktree, deletes its branch once merged into `main` or a `develop` branch, and does the same for every worktree whose folder was already deleted. Prints the database and simulator to drop (and reports a port collision), then `git worktree list`. Refuses a worktree with uncommitted changes unless `--force`. |
 
 These scripts only read git state and remove what you point them at. Creating worktrees and naming branches stays as described above and in `branching`.
 
