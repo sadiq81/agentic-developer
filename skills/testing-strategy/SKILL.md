@@ -69,3 +69,6 @@ The tester (and the implementer at low risk) reports this, with real output, nev
 | Regression | The whole existing suite: command, exit code, counts |
 | Mutation testing | High risk only: changes made, and which survived |
 | Not verified | Every behaviour that wasn't tested, and why |
+| Environment | OS, toolchain and runtime versions (`swift --version`, `node --version`, Xcode and simulator), a hash of the lockfile (`shasum Package.resolved`), the database version, and any feature flags or settings that changed the run |
+
+The environment row is what lets someone rerun the tests and get the same result. Copy the commands' output; don't type versions from memory.

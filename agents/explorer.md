@@ -16,3 +16,5 @@ Return:
 - What you couldn't find or aren't sure of
 
 Don't paste whole files. Don't suggest changes unless you're asked to.
+
+End your report with the status block from `project-conventions` ("Reporting back to the lead").

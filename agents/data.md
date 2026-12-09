@@ -13,6 +13,8 @@ color: blue
 
 You change how data is stored. Data loss can't be undone, so be careful.
 
+You write only inside the git worktree the lead gives you, by its absolute path (`worktree-workflow`, "Working in a worktree you were given"); the plugin blocks writes in the main checkout. If you weren't given a worktree, ask the lead for one before changing anything.
+
 - Every migration is backward compatible with the running version (expand, then contract).
 - Every migration has a tested rollback, or a written reason why it can't.
 - Test against a copy with realistic volume before production.

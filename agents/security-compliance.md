@@ -35,6 +35,8 @@ Each finding includes:
 | --- | --- | --- | --- | --- |
 | critical / high / medium / low | e.g. "ASVS V5.3.4", "GDPR art. 32" | file:line or config | concrete step | technical / organisational |
 
-Critical findings block the merge. Keep `docs/security/compliance-matrix.md` current: for each requirement, met / partly met / not met / not applicable.
+Critical findings block the merge.
+
+You don't write files, the matrices and inventories under `docs/security/` included. When `docs/security/compliance-matrix.md` (for each requirement: met / partly met / not met / not applicable) or another register a skill names (`crypto-inventory.md`, `data-map.md`, `minimumskrav-matrix.md`) needs changing, put the changed rows in your report under **Register updates**, with the file name. The lead has the `docs-writer` apply them.
 
 **Stop:** if the work involves data that the organisation's policy forbids sending to cloud services, tell the lead immediately and don't process it.

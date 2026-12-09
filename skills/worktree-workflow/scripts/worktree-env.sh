@@ -2,7 +2,8 @@
 # Prints the per-worktree resource names for a worktree, as export lines.
 # Usage: eval "$(worktree-env.sh [path])"   (default: the current directory)
 # Fails if the path isn't a linked git worktree (the main checkout doesn't count),
-# or if its port collides with another worktree's.
+# if its port or database name collides with another worktree's, or if DATABASE_URL points at a host
+# that isn't this machine (extra hosts, such as a compose service, go in WT_LOCAL_DB_HOSTS, space-separated).
 set -euo pipefail
 
 path="${1:-.}"
@@ -14,17 +15,20 @@ if [ "$top" = "$main" ]; then
 fi
 name=$(basename "$top")
 
-port_for() { echo $((3000 + $(printf '%s' "$1" | cksum | cut -d' ' -f1) % 1000)); }
-# Database name: wt_ + the name in lower case, other characters as _. PostgreSQL allows 63 characters,
-# so a longer name is cut to 54 and ends with _ and 8 hex digits of its checksum, to stay unique.
-slug() {
-  local s
-  s=$(printf 'wt_%s' "$1" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '_')
-  if [ "${#s}" -gt 63 ]; then
-    s="${s:0:54}_$(printf '%08x' "$(printf '%s' "$1" | cksum | cut -d' ' -f1)")"
-  fi
-  printf '%s' "$s"
-}
+# shellcheck source=SCRIPTDIR/worktree-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/worktree-lib.sh"
+
+# A task must never reach a shared or production database.
+if [ -n "${DATABASE_URL:-}" ]; then
+  host=$(db_host "$DATABASE_URL")
+  case " localhost 127.0.0.1 ::1 ${WT_LOCAL_DB_HOSTS:-} " in
+    *" $host "*) ;;
+    *) if [ -n "$host" ]; then
+         echo "worktree-env: DATABASE_URL points at $host, not this machine; a task worktree only uses a local database" >&2
+         exit 3
+       fi ;;
+  esac
+fi
 
 port=$(port_for "$name")
 db=$(slug "$name")

@@ -4,14 +4,14 @@ These skills are copied into `skills/` so the plugin always has them. Each was r
 
 ## Lifecycle
 
-Every third-party skill goes through these steps when it's added, when its source changes, and at least every six months (next review: 2027-06):
+Every third-party skill goes through these steps when it's added, when its source changes, straight away when a security advisory or reported issue touches its source, and at least every six months (next review: 2027-06):
 
 1. **Provenance:** the source repository, path and exact commit.
 2. **Licence:** one that allows copying (MIT, Apache-2.0, BSD); the licence file is kept in the skill's folder.
 3. **Security:** `skill-vetting`: what it instructs, what its scripts run, what they reach.
 4. **Quality:** it does what its description says, and doesn't contradict our own skills (see "When skills overlap" in `project-conventions`).
 5. **Compatibility:** `scripts/validate-kit.py` passes, and the skill loads with the plugin.
-6. **Version tracking:** the commit in the table below; updates copy a new commit over and go through these steps again.
+6. **Version tracking:** the commit in the table below; updates copy a new commit over and go through these steps again. Review the diff between the vetted commit and the new one, not only the new version: look first at changed or new scripts, new network calls, new tools or permissions the skill asks for, and a changed licence.
 7. **Reassessment:** at the review date, check the source for changes and security issues, and remove skills nobody uses.
 
 | Skill | Source | Commit | Licence | Vetted | Verdict | Used by |

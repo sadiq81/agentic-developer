@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Lists every linked worktree with its branch, age and state, and flags the ones to clean up.
+# Lists every linked worktree with its branch, age, port, database name and state, and flags the ones to clean up.
 # Usage: worktree-status.sh [--days N]   (stale after N days without a commit, default 3)
 # Exit code: 0 if every worktree is active, 1 if any needs attention.
 set -euo pipefail
+# shellcheck source=SCRIPTDIR/worktree-lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/worktree-lib.sh"
 
 days=3
 if [ "${1:-}" = "--days" ]; then days="${2:?--days needs a number}"; fi
@@ -14,7 +16,7 @@ attention=0
 # Branches finished work is merged into: main and every develop branch.
 targets=$(git -C "$main" for-each-ref --format='%(refname:short)' refs/heads | grep -E '^main$|(^|/)develop$' || true)
 
-printf '%-40s %-60s %5s  %s\n' WORKTREE BRANCH AGE STATE
+printf '%-40s %-60s %5s %5s  %-24s %s\n' WORKTREE BRANCH AGE PORT DATABASE STATE
 while IFS=$'\037' read -r path branch prunable; do
   [ "$path" = "$main" ] && continue
   state=()
@@ -50,7 +52,8 @@ while IFS=$'\037' read -r path branch prunable; do
   # Needs attention: missing, stale or merged. Dirty or not started alone is normal work in progress.
   case " ${state[*]-} " in *MISSING*|*STALE*|*MERGED*) attention=1 ;; esac
   if [ ${#state[@]} -eq 0 ]; then state=("active"); fi
-  printf '%-40s %-60s %5s  %s\n' "${path#"$main"/}" "${branch:-(detached)}" "$age" "${state[*]}"
+  wt=$(basename "$path")
+  printf '%-40s %-60s %5s %5s  %-24s %s\n' "${path#"$main"/}" "${branch:-(detached)}" "$age" "$(port_for "$wt")" "$(slug "$wt")" "${state[*]}"
 done < <(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\037%s\037%s\n", p, b, pr}')
 
 exit "$attention"

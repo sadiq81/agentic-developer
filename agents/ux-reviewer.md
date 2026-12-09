@@ -22,3 +22,5 @@ Check:
 Use screenshots or a running build from the `environment` agent where you can.
 
 Return findings with severity (blocking / should fix / nit), where each one appears, and a suggested fix.
+
+End your report with the status block from `project-conventions` ("Reporting back to the lead").

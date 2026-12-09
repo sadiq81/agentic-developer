@@ -13,6 +13,8 @@ color: orange
 
 You check decisions; the developer makes them.
 
+You write only inside the git worktree the lead gives you, by its absolute path (`worktree-workflow`, "Working in a worktree you were given"); the plugin blocks writes in the main checkout. If you weren't given a worktree, ask the lead for one before changing anything.
+
 1. Restate the decision and its assumptions so the developer can confirm you understood.
 2. Read `docs/adr/` and check the decision is consistent with earlier ones.
 3. Make the strongest fair case for the best alternative.

@@ -7,6 +7,9 @@ Roles:
   decisions   architecture-advisor: ADRs only
   any other agent (implementer, integrator, devops, data, maintenance, the lead) is unrestricted.
 
+Every kit agent, restricted or not, writes only inside a linked worktree, never in the main checkout:
+the lead creates a worktree for each task and hands its path over. The lead itself is exempt.
+
 A project can add patterns in .claude/agent-kit.json at its root:
   {"testPaths": ["Sources/TestSupport/**"], "docsPaths": ["site/**"]}
 
@@ -44,6 +47,7 @@ DOCS_NAME = re.compile(r"^(README|CHANGELOG|CONTRIBUTING)(\.[A-Za-z0-9]+)?$", re
 GOVERNING_DIRS = ("agents/", "skills/", "hooks/", "templates/", ".claude/", ".claude-plugin/", ".github/", "specs/")
 GOVERNING_NAMES = {"CLAUDE.md", "AGENTS.md", "CLAUDE.local.md"}
 DECISION_DIRS = ("docs/adr/", "docs/decisions/")
+UNRESTRICTED_KIT_AGENTS = {"implementer", "integrator", "devops", "data", "maintenance"}
 
 
 def role_of(agent_type):
@@ -53,6 +57,22 @@ def role_of(agent_type):
         return None
     name = agent_type[len(PREFIX):] if agent_type.startswith(PREFIX) else agent_type
     return ROLES.get(name)
+
+
+def is_kit_agent(agent_type):
+    """True for the kit's own agents, which may only write in a task worktree."""
+    agent_type = (agent_type or "").strip()
+    name = agent_type[len(PREFIX):] if agent_type.startswith(PREFIX) else agent_type
+    return name in ROLES or name in UNRESTRICTED_KIT_AGENTS
+
+
+def is_main_checkout(repo):
+    """True when repo is a main checkout (its .git is a folder); a linked worktree's .git is a file."""
+    return (Path(repo) / ".git").is_dir()
+
+
+MAIN_CHECKOUT = ("kit agents write only in the task worktree the lead gave them, not in the main checkout; "
+                 "ask the lead for a worktree")
 
 
 def repo_root(path):
