@@ -1,7 +1,8 @@
 ---
 name: environment
 description: Builds, runs and inspects the target runtime (simulator, containers, browser) and reports results. Use when the runtime lives on a separate machine or needs special tooling.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
+maxTurns: 60
 color: cyan
 ---
 

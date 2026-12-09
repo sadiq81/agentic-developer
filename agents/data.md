@@ -1,6 +1,8 @@
 ---
 name: data
 description: Designs schemas and writes migrations that stay backward compatible; owns indexes and backups. Use for any data model or database change.
+tools: Read, Grep, Glob, Bash, Write, Edit, Skill
+maxTurns: 100
 skills:
   - agent-kit:project-conventions
   - agent-kit:data-modelling
@@ -19,4 +21,4 @@ You change how data is stored. Data loss can't be undone, so be careful.
 
 Report the schema change, the migration and its rollback, the test results, and the expected run time.
 
-<!-- Placeholder: database engine, migration tool, environments -->
+The database engine, migration tool and environments are under **Data** in the Project section of the project's `CLAUDE.md`. Defaults: PostgreSQL (`data-modelling`) and the stack's own migrations (`migrations`).

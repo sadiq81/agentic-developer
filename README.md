@@ -22,7 +22,7 @@ More domains will be added the same way: one opinionated stack skill each, writt
 You don't need the whole kit on day one.
 
 1. Install the plugin (below).
-2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Leave the rest for later.
+2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`; it keeps agents away from secrets and asks before pushes and deploys. Leave the rest for later.
 3. Give the lead a small task and say it's **low risk**. It runs the implementer in a worktree, then the reviewer, and merges once the build and tests pass and the review has no blocking findings.
 4. Move up to standard and high risk as you need them. Gates, metrics, pinned versions and the other Project fields can come later.
 
@@ -43,14 +43,14 @@ The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json
 
 | Channel | How | Gets |
 | --- | --- | --- |
-| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.3.0` | Exactly that release, until you add a newer tag |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.4.0` | Exactly that release, until you add a newer tag |
 | Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
 | Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
 
 **Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
 
 ```
-claude plugin marketplace add sadiq81/agentic-developer#v0.3.0 --scope project
+claude plugin marketplace add sadiq81/agentic-developer#v0.4.0 --scope project
 ```
 
 Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.
@@ -69,7 +69,7 @@ Skills load in chat, Cowork and Claude Code. Agents load in Cowork and Claude Co
 
 ## Use in a project
 
-The plugin can't carry project instructions, so each project gets its own `CLAUDE.md`. Copy `templates/CLAUDE.md` into the project's root and fill in its Project section; it makes the main session the **lead**. The skills read project-specific values from that section.
+The plugin can't carry project instructions, so each project gets its own `CLAUDE.md`. Copy `templates/CLAUDE.md` into the project's root and fill in its Project section; it makes the main session the **lead**. Copy `templates/settings.json` to the project's `.claude/settings.json` as well: plugin agents can't carry their own permission rules, so the project's settings enforce them (`agent-security`). The skills read project-specific values from that section.
 
 Project-specific versions of a skill go in the project's own `.claude/skills/` under a different name, so they don't clash with the plugin's.
 
@@ -81,6 +81,8 @@ Project-specific versions of a skill go in the project's own `.claude/skills/` u
 agents/                           one file per agent
 skills/<name>/SKILL.md            one folder per skill
 templates/CLAUDE.md               the lead's instructions, copied into each project
+templates/settings.json           permission rules, copied to each project's .claude/settings.json
+hooks/                            the session-start hook that shows the lead its saved state
 docs/third-party-skills.md        where the copied third-party skills come from, and their vetting
 scripts/                          the kit's validator and the worktree script tests
 CHANGELOG.md                      what changed in each release
@@ -90,7 +92,7 @@ CHANGELOG.md                      what changed in each release
 
 | Agent | Writes | Priority |
 | --- | --- | --- |
-| implementer | Code (own worktree) | 1 |
+| implementer | Code (in the worktree the lead creates) | 1 |
 | tester | Tests | 1 |
 | reviewer | Nothing | 1 |
 | planner | Nothing | 2 |
@@ -115,7 +117,7 @@ CHANGELOG.md                      what changed in each release
 - **Testing:** testing-strategy, e2e-testing, performance-testing
 - **Review:** code-review, accessibility
 - **Architecture:** adr, threat-modelling, c4-diagrams
-- **Security:** crypto-resilience, gdpr, owasp-asvs, secrets-management, sbom-supply-chain, minimumskrav-29 (Danish state systems only)
+- **Security:** agent-security, crypto-resilience, gdpr, owasp-asvs, secrets-management, sbom-supply-chain, minimumskrav-29 (Danish state systems only)
 - **Data:** data-modelling, migrations, backup-restore
 - **Ops:** ci-pipeline, containers, heroku, iac, observability, incident-response
 - **Release:** release-notes, versioning, app-store-release

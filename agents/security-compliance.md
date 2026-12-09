@@ -1,8 +1,9 @@
 ---
 name: security-compliance
 description: Checks changes and systems for security and compliance - general application security, crypto resilience, GDPR, supply chain and, where they apply, public-sector requirements such as the Danish state's technical minimum requirements. Read-only; can block merges on critical findings. Use on PRs touching auth, crypto, personal data, networking or dependencies, before every release, and to vet third-party skills.
-tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
+tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, Skill
 disallowedTools: Write, Edit
+maxTurns: 40
 skills:
   - agent-kit:project-conventions
   - agent-kit:owasp-asvs

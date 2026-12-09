@@ -20,26 +20,36 @@ while IFS=$'\t' read -r path branch prunable; do
   state=()
   age="-"
   if [ "$prunable" = 1 ] || [ ! -d "$path" ]; then
-    state+=("MISSING: run git worktree prune")
+    state+=("MISSING: run worktree-cleanup.sh on it")
   else
+    # Age counts from the newest of: the last commit, and the branch's creation (from the reflog),
+    # so a new worktree off an old parent isn't stale.
     last=$(git -C "$path" log -1 --format=%ct)
+    started=1
+    if [ -n "$branch" ]; then
+      created=$(git -C "$main" reflog show --date=unix --format='%gd' "refs/heads/$branch" 2>/dev/null | tail -1 | sed -n 's/.*@{\([0-9]*\)}$/\1/p')
+      created_sha=$(git -C "$main" reflog show --format='%H' "refs/heads/$branch" 2>/dev/null | tail -1)
+      if [ -n "$created" ] && [ "$created" -gt "$last" ]; then last=$created; fi
+      if [ -n "$created_sha" ] && [ "$created_sha" = "$(git -C "$main" rev-parse "$branch")" ]; then started=0; fi
+    fi
     age_days=$(( (now - last) / 86400 ))
     age="${age_days}d"
     if [ -n "$(git -C "$path" status --porcelain)" ]; then state+=("dirty"); fi
+    if [ "$started" = 0 ]; then state+=("not started"); fi
     if [ "$age_days" -ge "$days" ]; then state+=("STALE"); fi
-    if [ -n "$branch" ]; then
+    if [ -n "$branch" ] && [ "$started" = 1 ]; then
       for t in $targets; do
         [ "$t" = "$branch" ] && continue
-        if [ "$age_days" -ge 1 ] && [ "$(git -C "$main" rev-list --count "$t..$branch")" = 0 ]; then
-          state+=("nothing beyond $t (merged, or not started)")
+        if [ "$(git -C "$main" rev-list --count "$t..$branch")" = 0 ]; then
+          state+=("MERGED into $t")
           break
         fi
       done
     fi
   fi
-  if [ ${#state[@]} -eq 0 ]; then state=("active"); else
-    case "${state[*]}" in dirty) ;; *) attention=1 ;; esac
-  fi
+  # Needs attention: missing, stale or merged. Dirty or not started alone is normal work in progress.
+  case " ${state[*]-} " in *MISSING*|*STALE*|*MERGED*) attention=1 ;; esac
+  if [ ${#state[@]} -eq 0 ]; then state=("active"); fi
   printf '%-40s %-60s %5s  %s\n' "${path#"$main"/}" "${branch:-(detached)}" "$age" "${state[*]}"
 done < <(git worktree list --porcelain | awk 'BEGIN{RS=""} {p="";b="";pr=0; n=split($0,l,"\n"); for(i=1;i<=n;i++){ if(l[i]~/^worktree /)p=substr(l[i],10); if(l[i]~/^branch refs\/heads\//)b=substr(l[i],19); if(l[i]~/^prunable/)pr=1 } printf "%s\t%s\t%s\n", p, b, pr}')
 

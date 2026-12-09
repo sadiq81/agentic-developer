@@ -1,8 +1,9 @@
 ---
 name: reviewer
 description: Fresh-context code review of a diff against its spec, for correctness, simplicity and conventions. Use before every merge. Read-only.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 disallowedTools: Write, Edit
+maxTurns: 40
 skills:
   - agent-kit:project-conventions
   - agent-kit:spec-format
