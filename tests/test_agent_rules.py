@@ -227,7 +227,6 @@ class ScopeTests(unittest.TestCase):
 
     def scope_repo(self, d):
         git(d, "init", "-q", "-b", "main")
-        git(d, "config", "core.ignorecase", "false")
         (Path(d) / "agents").mkdir()
         (Path(d) / "agents" / "reviewer.md").write_text("You review code.\n")
         (Path(d) / "hooks").mkdir()
@@ -241,7 +240,8 @@ class ScopeTests(unittest.TestCase):
             "mode change": lambda d: os.chmod(Path(d) / "hooks" / "check.sh", 0o755),
             "file replaced by a symlink": lambda d: (os.remove(Path(d) / "agents" / "reviewer.md"),
                                                      os.symlink("/etc/hosts", Path(d) / "agents" / "reviewer.md")),
-            "case-only rename": lambda d: git(d, "mv", "agents/reviewer.md", "agents/Reviewer.md"),
+            "case-only rename": lambda d: (git(d, "mv", "agents/reviewer.md", "agents/tmp.md"),  # two steps, so it also
+                                            git(d, "mv", "agents/tmp.md", "agents/Reviewer.md")),  # works on macOS
             "unusual file name": lambda d: (Path(d) / "agents" / "ny \u00e6ndring \"x\".md").write_text("x"),
         }
         for name, change in cases.items():
