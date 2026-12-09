@@ -6,9 +6,10 @@ the agent's role doesn't allow (see skills/worktree-workflow/scripts/path_policy
 agents change nothing, the tester and debugger change only tests, the docs writer only docs, the
 architecture advisor only ADRs. The lead and the other agents are unrestricted.
 
-It fails closed: when the input can't be read, the policy can't be loaded, or a restricted agent's
-path can't be resolved inside its repository, it blocks (exit code 2). Only a call it can positively
-attribute to the lead or an unrestricted agent goes ahead without a check.
+It fails closed: when the input can't be read, the policy can't be loaded, a subagent has an id but
+no usable name, or a restricted agent's path can't be resolved inside its repository, it blocks
+(exit code 2). Only an event with no subagent identity at all (the lead's own session) or a named
+unrestricted agent goes ahead without a check.
 
 It covers the file tools only. Shell commands are contained by the sandbox and checked afterwards
 with worktree-scope.py.
@@ -32,8 +33,11 @@ except Exception as exc:
     block(f"couldn't read the tool call ({exc}), so it can't be checked")
 
 agent_type = event.get("agent_type")
-if not agent_type:
-    sys.exit(0)  # the lead's own session: unrestricted
+agent_id = event.get("agent_id")
+if not agent_type and not agent_id:
+    sys.exit(0)  # no subagent identity at all: the lead's own session, unrestricted
+if not isinstance(agent_type, str) or not agent_type:
+    block(f"a subagent ({agent_id!r}) without a usable agent name can't be checked")
 
 root = Path(os.environ.get("CLAUDE_PLUGIN_ROOT") or Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(root / "skills" / "worktree-workflow" / "scripts"))

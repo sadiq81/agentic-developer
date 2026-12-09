@@ -127,6 +127,30 @@ class HookTests(unittest.TestCase):
             self.assertEqual(self.run_hook("agent-kit:tester", str(wt / "AppTests" / "ATests.swift"), str(wt), empty_plugin), "block")
             self.assertEqual(self.run_hook(None, str(wt / "Sources" / "A.swift"), str(wt), empty_plugin), "allow")
 
+    def test_subagent_without_a_name_blocks(self):
+        with tempfile.TemporaryDirectory() as d:
+            wt = self.worktree(d)
+            event = {"agent_id": "a1b2", "cwd": str(wt), "tool_input": {"file_path": str(wt / "agents" / "reviewer.md")}}
+            self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "block")
+            event["agent_type"] = ""
+            self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "block")
+            event["agent_type"] = "agent-kit:implementer"
+            self.assertEqual(self.decision(self.raw_hook(json.dumps(event))), "allow")
+
+    def test_git_metadata_is_off_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            git(d, "init", "-q")
+            for agent, rel in [("agent-kit:tester", ".git/refs/heads/tests/example"),
+                               ("agent-kit:docs-writer", ".git/README.md"),
+                               ("agent-kit:tester", "Sources/.git/tests/x_test.py")]:
+                self.assertEqual(self.run_hook(agent, str(Path(d) / rel), d), "deny", rel)
+            # A worktree's metadata lives in the main checkout's git directory, outside the worktree.
+            git(d, "commit", "-q", "--allow-empty", "-m", "i")
+            git(d, "worktree", "add", "-q", "-b", "t1", ".claude/worktrees/t1")
+            wt = Path(d) / ".claude" / "worktrees" / "t1"
+            meta = Path(d) / ".git" / "worktrees" / "t1" / "tests" / "x_test.py"
+            self.assertNotEqual(self.run_hook("agent-kit:tester", str(meta), str(wt)), "allow")
+
     def test_governing_files_are_off_limits(self):
         with tempfile.TemporaryDirectory() as d:
             wt = self.worktree(d)
@@ -162,6 +186,26 @@ class ScopeTests(unittest.TestCase):
             self.assertEqual(out.returncode, 1)
             self.assertIn("Sources/A.swift", out.stdout)
             self.assertEqual(subprocess.run([*scope, "--role", "implementer"], capture_output=True).returncode, 0)
+
+    def test_renaming_a_protected_file_is_caught(self):
+        with tempfile.TemporaryDirectory() as d:
+            git(d, "init", "-q", "-b", "main")
+            (Path(d) / "agents").mkdir()
+            (Path(d) / "agents" / "reviewer.md").write_text("You review code.\n")
+            git(d, "add", ".")
+            git(d, "commit", "-qm", "init")
+            start = git(d, "rev-parse", "HEAD").strip()
+            scope = [sys.executable, str(SCRIPTS / "worktree-scope.py"), d, "--role", "docs-writer"]
+
+            git(d, "mv", "agents/reviewer.md", "README.md")  # staged, not committed
+            out = subprocess.run(scope, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1, out.stdout)
+            self.assertIn("agents/reviewer.md", out.stdout)
+
+            git(d, "commit", "-qm", "rename")  # committed
+            out = subprocess.run([*scope, "--since", start], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1, out.stdout)
+            self.assertIn("agents/reviewer.md", out.stdout)
 
 
 if __name__ == "__main__":

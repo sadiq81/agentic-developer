@@ -11,12 +11,14 @@ A project can add patterns in .claude/agent-kit.json at its root:
   {"testPaths": ["Sources/TestSupport/**"], "docsPaths": ["site/**"]}
 
 No restricted agent may change the files that govern agents and the workflow (agents, skills, hooks,
-templates, Claude settings, CI, CLAUDE.md, AGENTS.md, specs), whatever its role otherwise allows.
+templates, Claude settings, CI, CLAUDE.md, AGENTS.md, specs) or git's own metadata (any .git folder,
+and the repository's real git directories), whatever its role otherwise allows.
 """
 import fnmatch
 import json
 import os
 import re
+import subprocess
 from pathlib import Path, PurePosixPath
 
 PREFIX = "agent-kit:"
@@ -69,15 +71,29 @@ def repo_relative(file_path, cwd):
     if repo is None:
         return None, None
     real, real_repo = lexical.resolve(), repo.resolve()
+    for git_dir in git_dirs(real_repo):
+        if real == git_dir or git_dir in real.parents:
+            return ".git/" + real.relative_to(git_dir).as_posix(), real_repo  # reported as git metadata
     try:
         return real.relative_to(real_repo).as_posix(), real_repo
     except ValueError:
         return None, None
 
 
+def git_dirs(repo):
+    """The repository's git directory and, for a worktree, the shared one it belongs to."""
+    try:
+        out = subprocess.run(["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"],
+                             capture_output=True, text=True, timeout=5, check=True).stdout
+        return {Path(line).resolve() for line in out.splitlines() if line}
+    except (OSError, subprocess.SubprocessError):
+        return set()
+
+
 def is_governing(rel):
     parts = PurePosixPath(rel).parts
-    return rel.startswith(GOVERNING_DIRS) or bool(parts and parts[-1] in GOVERNING_NAMES)
+    return (rel.startswith(GOVERNING_DIRS) or ".git" in parts
+            or bool(parts and parts[-1] in GOVERNING_NAMES))
 
 
 def extra_patterns(root, key):
@@ -120,6 +136,8 @@ def check(role, rel, root=None):
     if role == "read-only":
         return "this agent is read-only and may not change files"
     if is_governing(rel):
+        if ".git" in PurePosixPath(rel).parts:
+            return f"{rel} is git's own metadata"
         return f"{rel} governs the agents or the workflow; only the developer, the lead or an implementer changes it"
     if role == "tests" and not is_test_path(rel, root):
         return f"this agent may only change test files, and {rel} isn't one"

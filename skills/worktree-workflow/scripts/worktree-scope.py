@@ -31,10 +31,12 @@ def main():
 
     try:
         root = git(args.worktree, "rev-parse", "--show-toplevel").strip()
-        changed = set(git(root, "diff", "--name-only", f"{args.since}..HEAD").split("\n"))
-        for line in git(root, "status", "--porcelain", "--untracked-files=all").splitlines():
-            entry = line[3:]
-            changed.add(entry.split(" -> ")[-1].strip('"'))
+        # --no-renames reports a rename as a deletion plus an addition, so both paths are checked;
+        # otherwise git names only the new path, and renaming a protected file would go unnoticed.
+        changed = set(git(root, "diff", "--no-renames", "--name-only", f"{args.since}..HEAD").split("\n"))
+        for line in git(root, "status", "--porcelain", "--no-renames", "--untracked-files=all").splitlines():
+            for entry in line[3:].split(" -> "):  # both sides, should a rename still be reported
+                changed.add(entry.strip('"'))
     except subprocess.CalledProcessError as exc:
         print(f"worktree-scope: {exc.stderr.strip() or exc}", file=sys.stderr)
         return 2
