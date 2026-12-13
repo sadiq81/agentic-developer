@@ -69,7 +69,10 @@ All merges go through PRs (task → story, story → release, release → `main`
 | Story | `<version>/develop` | after the developer's approving review | merge commit | delete the story branch(es) |
 | Release | `main` | after the developer's approving review | merge commit | tag `v<version>` on `main`, delete `<version>/develop` |
 
-Branch policies match this: story branches (prefix `<version>/Story-`) have build validation and no reviewer policy; `<version>/develop` and `main` require an approval.
+Branch policies match this: story and task branches have build validation and no reviewer policy; `<version>/develop` and `main` require an approval.
+
+- On Azure DevOps a prefix scope matches whole path segments only, so `refs/heads/<version>/Story-` matches nothing. Scope build validation to `refs/heads/<version>/` (which also covers `<version>/develop`, so it needs no separate build policy).
+- A branch under a policy can't be deleted with `git push --delete`. Complete the PR with "delete source branch" instead.
 
 Use merge commits, not squash, so the story and task history stays traceable.
 

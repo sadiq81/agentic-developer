@@ -59,7 +59,7 @@ Append the result to `docs/retros/<date>-<name>.md`:
 
 Before adopting a new kit version or a workflow change (a new agent, a different risk table, another concurrency limit), measure it on the same tasks:
 
-1. Keep three to five benchmark tasks in `docs/benchmarks/`: real, finished tasks from this project (at least one low, one standard and one high risk), each with its spec and a note on what a correct result looked like.
+1. Keep three to five benchmark tasks in `docs/benchmarks/`: real, finished tasks from this project (at least two normal and one high risk), each with its spec and a note on what a correct result looked like.
 2. Run each on a scratch branch from the commit before the original work, once with the current setup and once with the change.
 3. Compare the metrics above, plus whether the result met the original acceptance criteria and whether the gates caught the defects the original work had.
 4. Once in a while, run one standard benchmark task with the lead alone, no subagents, to check the multi-agent setup still earns its cost.

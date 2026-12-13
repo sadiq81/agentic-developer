@@ -23,8 +23,8 @@ You don't need the whole kit on day one.
 
 1. Install the plugin (below).
 2. Copy `templates/CLAUDE.md` into your project's root, and fill in **What**, **Stack skill**, **Build**, **Test** and **Languages** in its Project section. Copy `templates/settings.json` to `.claude/settings.json`. It turns on the sandbox, keeps the file tools away from common secret files (env files, keys, certificates, Terraform state, SSH, AWS and Kubernetes credentials), and asks before pushes, installs, Heroku, Azure, Terraform, fastlane, PR merges, new git remotes and fetches from URLs. Add your git host and registries to its allowlist if they aren't GitHub, npm or PyPI (`agent-security`). Leave the rest for later.
-3. Give the lead a small task and say it's **low risk**. It runs the implementer in a worktree, then the reviewer, and merges once the build and tests pass and the review has no blocking findings.
-4. Move up to standard and high risk as you need them. Gates, metrics, pinned versions and the other Project fields can come later.
+3. Give the lead a task. At **normal** risk (most work) it runs the implementer in a worktree, which writes the code and tests, then a reviewer on Sonnet, and merges once the build and tests pass and the review has no blocking findings.
+4. Use **high** risk for auth, data, payments, infrastructure and the like: that adds a separate tester and the security agent. Gates, metrics, pinned versions and the other Project fields can come later.
 
 ## Install
 
@@ -43,14 +43,14 @@ The plugin follows semantic versioning (`version` in `.claude-plugin/plugin.json
 
 | Channel | How | Gets |
 | --- | --- | --- |
-| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.6.0` | Exactly that release, until you deliberately change the pinned tag |
+| Pinned release | `/plugin marketplace add sadiq81/agentic-developer#v0.7.0` | Exactly that release, until you deliberately change the pinned tag |
 | Latest release | `/plugin marketplace add sadiq81/agentic-developer`, with auto-update on | Each new release when it's published |
 | Development | `claude --plugin-dir ~/path/to/your/clone`, or add the marketplace from the local folder | Your working copy, reloaded at each session start |
 
 **Pin a project** so its workflow only changes when you decide. Run this once in the project and commit the `.claude/settings.json` it writes:
 
 ```
-claude plugin marketplace add sadiq81/agentic-developer#v0.6.0 --scope project
+claude plugin marketplace add sadiq81/agentic-developer#v0.7.0 --scope project
 ```
 
 Record the version in the project's `CLAUDE.md` (Project section). Moving to a new release is then a deliberate change: read the changelog, change the tag, test the workflow on a small task.
@@ -112,7 +112,7 @@ CHANGELOG.md                      what changed in each release
 
 ## Skills
 
-- **Shared:** project-conventions, branching, spec-format, worktree-workflow, retrospective, skill-vetting
+- **Shared:** project-conventions, lead-workflow, branching, spec-format, worktree-workflow, retrospective, skill-vetting
 - **Planning:** task-breakdown, user-stories, estimation
 - **Code:** stack-template, swift-ios, ios-module, foundation-kit, swift-vapor, systematic-debugging, refactoring, api-design, i18n
 - **Testing:** testing-strategy, e2e-testing, performance-testing

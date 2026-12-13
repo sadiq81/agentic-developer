@@ -6,6 +6,7 @@ disallowedTools: Write, Edit
 maxTurns: 40
 skills:
   - agent-kit:accessibility
+model: sonnet
 color: purple
 ---
 
